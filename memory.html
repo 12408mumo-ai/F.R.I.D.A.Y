@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>F.R.I.D.A.Y. // MEMORY BOOK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02060a;
+  --panel:rgba(6,15,25,0.88);
+  --panel-alt:rgba(10,22,36,0.78);
+  --orange:#ff8a2a;
+  --orange-dim:rgba(255,138,42,0.25);
+  --cyan:#4fd8f0;
+  --cyan-dim:rgba(79,216,240,0.22);
+  --text:#e8f4f9;
+  --muted:#9bb8c4;
+  --border:rgba(255,138,42,0.45);
+  --font-title:'Orbitron',sans-serif;
+  --font-ui:'Rajdhani',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:radial-gradient(circle at 50% 35%,#0a1929 0%,#02060a 72%);color:var(--text);font-family:var(--font-ui);font-size:15px;line-height:1.35}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.app{display:flex;flex-direction:column;min-height:100vh;padding:12px 16px;gap:12px;max-width:1680px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 0 18px rgba(255,138,42,0.14);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--font-title);font-size:15px;letter-spacing:1.5px;color:var(--orange);text-shadow:0 0 10px rgba(255,138,42,0.35);white-space:nowrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:2px 0}
+.tab-btn{padding:6px 10px;border-radius:6px;font-family:var(--font-title);font-size:11px;letter-spacing:0.8px;color:var(--muted);border:1px solid transparent;white-space:nowrap;transition:all .18s}
+.tab-btn:hover{color:var(--text);border-color:var(--orange-dim)}
+.tab-btn.active{color:#02060a;background:var(--orange);font-weight:700;box-shadow:0 0 12px rgba(255,138,42,0.45)}
+.top-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search-in{padding:5px 10px;background:rgba(2,6,10,0.8);border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;width:190px}
+.hud-btn{padding:6px 11px;border:1px solid var(--cyan);border-radius:6px;color:var(--cyan);font-family:var(--font-title);font-size:11px;letter-spacing:0.8px;transition:all .18s;white-space:nowrap}
+.hud-btn:hover{background:var(--cyan-dim)}
+.add-btn{padding:6px 11px;border:1px solid var(--orange);border-radius:6px;color:var(--orange);font-family:var(--font-title);font-size:11px;letter-spacing:0.8px;white-space:nowrap}
+.add-btn:hover{background:var(--orange-dim)}
+
+.panel{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 0 16px rgba(255,138,42,0.08);display:flex;flex-direction:column;gap:10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:34px}
+.panel-title{font-family:var(--font-title);font-size:12px;letter-spacing:1.1px;color:var(--orange)}
+.panel-sub{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.dots{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.dots span{width:6px;height:6px;background:var(--orange);border-radius:1px;opacity:0.85;box-shadow:0 0 6px var(--orange)}
+.dots span:nth-child(2){opacity:0.5}
+.dots span:nth-child(3){opacity:0.25}
+
+.notice{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(79,216,240,0.1);border:1px solid var(--cyan);border-radius:8px;font-family:var(--font-mono);font-size:12px;color:var(--cyan)}
+.cmd-bar{display:flex;gap:8px;align-items:center}
+.cmd-bar input{flex:1;padding:7px 10px;background:rgba(2,6,10,0.85);border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px}
+
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.moments-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+
+/* Photo frame with orange corner brackets */
+.photo-frame{position:relative;border:1px solid rgba(255,138,42,0.3);border-radius:8px;overflow:hidden;background:#040c14;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s,border-color .2s}
+.photo-frame:hover{box-shadow:0 0 14px rgba(255,138,42,0.35);border-color:var(--orange)}
+.photo-frame::before,.photo-frame::after{content:'';position:absolute;width:10px;height:10px;border:2px solid var(--orange);pointer-events:none;z-index:2}
+.photo-frame::before{top:4px;left:4px;border-right:none;border-bottom:none}
+.photo-frame::after{bottom:4px;right:4px;border-left:none;border-top:none}
+.photo-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar-circle{width:56px;height:56px;border-radius:50%;border:2px solid var(--orange);overflow:hidden;display:flex;align-items:center;justify-content:center;background:#081624;font-family:var(--font-title);font-size:18px;color:var(--cyan);flex-shrink:0}
+.avatar-circle img{width:100%;height:100%;object-fit:cover}
+
+.item-card{background:var(--panel-alt);border:1px solid rgba(255,138,42,0.25);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .16s,transform .16s}
+.item-card:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.tag{font-family:var(--font-mono);font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid var(--cyan);color:var(--cyan);display:inline-block}
+.tag.priv{border-color:var(--orange);color:var(--orange)}
+.small-btn{padding:4px 8px;border:1px solid var(--orange);border-radius:5px;font-family:var(--font-mono);font-size:11px;color:var(--orange);white-space:nowrap}
+.small-btn:hover{background:var(--orange-dim)}
+.small-btn.cyan{border-color:var(--cyan);color:var(--cyan)}
+.small-btn.cyan:hover{background:var(--cyan-dim)}
+.mono{font-family:var(--font-mono)}
+
+dialog{margin:auto;background:#06111c;color:var(--text);border:1px solid var(--orange);border-radius:12px;padding:18px;max-width:540px;width:94vw;max-height:90vh;overflow:auto;box-shadow:0 0 32px rgba(0,0,0,0.85)}
+dialog::backdrop{background:rgba(2,6,10,0.8);backdrop-filter:blur(3px)}
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.form-row label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.form-row input,.form-row select,.form-row textarea{padding:7px 9px;background:#02060a;border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;color:var(--text)}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+
+.map-svg{width:100%;height:380px;background:#030a12;border:1px solid rgba(79,216,240,0.25);border-radius:10px;display:block}
+.dropzone{border:2px dashed var(--border);border-radius:8px;padding:14px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);cursor:pointer}
+.dropzone.drag{border-color:var(--cyan);background:var(--cyan-dim)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+@media (max-width:900px){
+  .home-grid{grid-template-columns:1fr}
+  .search-in{width:140px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>F.R.I.D.A.Y. // MEMORY BOOK</h1>
+      <nav class="tabs" id="tabs" aria-label="Memory sections">
+        <button class="tab-btn" data-tab="home">HOME</button>
+        <button class="tab-btn" data-tab="people">PEOPLE</button>
+        <button class="tab-btn" data-tab="places">PLACES</button>
+        <button class="tab-btn" data-tab="moments">MOMENTS</button>
+        <button class="tab-btn" data-tab="map">MAP</button>
+        <button class="tab-btn" data-tab="birthdays">BIRTHDAYS</button>
+      </nav>
+    </div>
+    <div class="top-controls">
+      <input class="search-in" id="search" type="search" placeholder="Search people, places..." aria-label="Global search">
+      <button class="add-btn" id="open-add">+ ADD</button>
+      <button class="small-btn cyan" id="toggle-private">SHOW PRIVATE</button>
+      <button class="small-btn" id="export-btn">EXPORT</button>
+      <button class="small-btn" id="import-btn">IMPORT</button>
+      <input type="file" id="import-file" accept=".json" hidden>
+      <button class="hud-btn" id="back-hud">BACK TO HUD</button>
+    </div>
+  </header>
+
+  <div id="storage-error" class="notice" style="display:none;border-color:#ff5c5c;color:#ff5c5c"></div>
+  <div id="first-notice" class="notice" style="display:none">
+    <span>Stored only on this device. Photos are saved in your browser's IndexedDB.</span>
+    <button class="small-btn cyan" id="dismiss-notice">GOT IT</button>
+  </div>
+
+  <form class="cmd-bar" id="cmd-form">
+    <input id="cmd-input" placeholder='Try: "Remember I visited Sibiu with Sara on 12 October" or "Add birthday for Mihai on 3 March"' aria-label="Memory command bar">
+    <button type="submit" class="small-btn cyan">RUN</button>
+  </form>
+  <div id="cmd-confirm" class="notice" style="display:none"></div>
+
+  <main id="view" aria-live="polite"></main>
+</div>
+
+<dialog id="add-modal" aria-labelledby="add-title">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h2 id="add-title" class="panel-title">+ ADD TO MEMORY BOOK</h2>
+    <button class="small-btn" id="close-add">CLOSE</button>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <button class="small-btn cyan" data-add-type="person">PERSON</button>
+    <button class="small-btn" data-add-type="place">PLACE</button>
+    <button class="small-btn" data-add-type="moment">MOMENT / PHOTO</button>
+  </div>
+  <div id="add-body"></div>
+</dialog>
+
+<dialog id="detail-modal" aria-labelledby="detail-title">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h2 id="detail-title" class="panel-title">DETAILS</h2>
+    <button class="small-btn" id="close-detail">CLOSE</button>
+  </div>
+  <div id="detail-body"></div>
+</dialog>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const STORE_KEY = 'friday-memory-v1';
+
+function isoDate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function offsetDate(s, n) {
+  const [y,m,d] = s.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + n);
+  return isoDate(dt);
+}
+function initials(name) {
+  return (name || '?').split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+}
+function nextBirthdayInfo(bday) {
+  if (!bday) return { days: 999, age: null, nextStr: '—' };
+  const today = new Date(); today.setHours(0,0,0,0);
+  const [y, m, d] = bday.split('-').map(Number);
+  let next = new Date(today.getFullYear(), m - 1, d);
+  if (next < today) next.setFullYear(today.getFullYear() + 1);
+  const days = Math.round((next - today) / 86400000);
+  const age = next.getFullYear() - y;
+  return { days, age, nextStr: isoDate(next) };
+}
+
+// IndexedDB for Photos
+let dbPromise = null;
+function getDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((res, rej) => {
+    try {
+      const req = indexedDB.open('friday-memory-db', 1);
+      req.onupgradeneeded = e => { e.target.result.createObjectStore('photos', { keyPath: 'id' }); };
+      req.onsuccess = e => res(e.target.result);
+      req.onerror = e => rej(e.target.error);
+    } catch (err) { rej(err); }
+  });
+  return dbPromise;
+}
+const photoCache = new Map();
+async function savePhotoBlob(id, dataUrl) {
+  photoCache.set(id, dataUrl);
+  try {
+    const db = await getDB();
+    const tx = db.transaction('photos', 'readwrite');
+    tx.objectStore('photos').put({ id, dataUrl });
+  } catch (_) {}
+}
+async function loadAllPhotos() {
+  try {
+    const db = await getDB();
+    const tx = db.transaction('photos', 'readonly');
+    const req = tx.objectStore('photos').getAll();
+    req.onsuccess = () => {
+      (req.result || []).forEach(p => photoCache.set(p.id, p.dataUrl));
+      render();
+    };
+  } catch (_) {}
+}
+
+function resizeImageFile(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600;
+        let w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w > h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function seedMemoryData() {
+  const today = isoDate();
+  const people = [
+    { id:'p1', name:'Sara Popescu', nickname:'Sar', relationship:'Friends', birthday:'1996-12-20', phone:'+40 722 100 201', email:'sara@example.com', city:'Bucharest', howWeMet:'University hackathon', notes:'Loves specialty coffee and mountain hikes.', favourites:'Espresso, Indie folk', giftIdeas:['Ceramic pour-over'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-45), private:false },
+    { id:'p2', name:'Mihai Ionescu', nickname:'Mishu', relationship:'Family', birthday:'1992-03-03', phone:'+40 722 100 202', email:'mihai@example.com', city:'Cluj', howWeMet:'Brother', notes:'Always up for a road trip.', favourites:'Pizza, Jazz', giftIdeas:['Vinyl record'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-5), private:false },
+    { id:'p3', name:'Elena Radu', nickname:'El', relationship:'Work', birthday:'1994-01-15', phone:'', email:'elena@example.com', city:'Amsterdam', howWeMet:'Product team', notes:'Great systems thinker.', favourites:'Matcha', giftIdeas:[], importantDates:[], photoId:'', lastContacted:offsetDate(today,-38), private:false },
+    { id:'p4', name:'Alexandru Dumitru', nickname:'Alex', relationship:'Friends', birthday:'1995-05-22', phone:'', email:'', city:'Brasov', howWeMet:'Climbing gym', notes:'Knows every trail in Piatra Craiului.', favourites:'Tacos', giftIdeas:['Chalk bag'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-12), private:false },
+    { id:'p5', name:'Maria Georgescu', nickname:'Mari', relationship:'Family', birthday:'1968-07-09', phone:'', email:'', city:'Sibiu', howWeMet:'Mom', notes:'Best apple pie.', favourites:'Gardening', giftIdeas:['Botanical book'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-2), private:false },
+    { id:'p6', name:'David Chen', nickname:'Dave', relationship:'Work', birthday:'1991-09-18', phone:'', email:'', city:'London', howWeMet:'Conference', notes:'Met at KubeCon.', favourites:'Ramen', giftIdeas:[], importantDates:[], photoId:'', lastContacted:offsetDate(today,-60), private:false },
+    { id:'p7', name:'Ioana Marinescu', nickname:'Io', relationship:'Friends', birthday:'1997-11-04', phone:'', email:'', city:'Bucharest', howWeMet:'Book club', notes:'Photographer.', favourites:'Film cameras', giftIdeas:['35mm film'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-18), private:false },
+    { id:'p8', name:'Lucas Vance', nickname:'Luc', relationship:'Other', birthday:'1993-04-11', phone:'', email:'', city:'Berlin', howWeMet:'Hostel in Lisbon', notes:'Private contact note.', favourites:'Techno', giftIdeas:[], importantDates:[], photoId:'', lastContacted:offsetDate(today,-90), private:true }
+  ];
+  const places = [
+    { id:'pl1', name:'Sibiu Old Town', city:'Sibiu', country:'Romania', lat:45.798, lng:24.125, startDate:'2025-10-12', endDate:'2025-10-14', tripId:'tr1', notes:'Autumn walk through Piata Mare.', rating:5, coverPhotoId:'', peopleIds:['p1','p5'] },
+    { id:'pl2', name:'Brasov & Tampa', city:'Brasov', country:'Romania', lat:45.642, lng:25.588, startDate:'2025-08-04', endDate:'2025-08-06', tripId:'tr1', notes:'Sunset from Tampa peak.', rating:5, coverPhotoId:'', peopleIds:['p4'] },
+    { id:'pl3', name:'Amsterdam Canals', city:'Amsterdam', country:'Netherlands', lat:52.367, lng:4.904, startDate:'2026-04-10', endDate:'2026-04-13', tripId:'', notes:'Cycling along Prinsengracht.', rating:4, coverPhotoId:'', peopleIds:['p3'] },
+    { id:'pl4', name:'Lisbon Miradouros', city:'Lisbon', country:'Portugal', lat:38.722, lng:-9.139, startDate:'2024-09-15', endDate:'2024-09-20', tripId:'', notes:'Pastel de nata every morning.', rating:5, coverPhotoId:'', peopleIds:['p8'] },
+    { id:'pl5', name:'London Southbank', city:'London', country:'UK', lat:51.507, lng:-0.127, startDate:'2025-03-18', endDate:'2025-03-20', tripId:'', notes:'Rainy walk by the Thames.', rating:4, coverPhotoId:'', peopleIds:['p6'] },
+    { id:'pl6', name:'Cluj Botanical Garden', city:'Cluj-Napoca', country:'Romania', lat:46.771, lng:23.623, startDate:'2026-06-01', endDate:'2026-06-02', tripId:'', notes:'Weekend coffee with Mihai.', rating:5, coverPhotoId:'', peopleIds:['p2'] }
+  ];
+  const trips = [{ id:'tr1', name:'Transylvania Autumn', startDate:'2025-08-04', endDate:'2025-10-14' }];
+  const moments = [
+    { id:'m1', date:'2026-10-12', caption:'Coffee in Sibiu Piata Mare', placeId:'pl1', peopleIds:['p1'], photoIds:[], private:false },
+    { id:'m2', date:'2026-08-05', caption:'Hike up Tampa at dusk', placeId:'pl2', peopleIds:['p4'], photoIds:[], private:false },
+    { id:'m3', date:'2026-06-01', caption:'Botanical garden afternoon', placeId:'pl6', peopleIds:['p2'], photoIds:[], private:false },
+    { id:'m4', date:'2026-04-11', caption:'Canal boat ride in Amsterdam', placeId:'pl3', peopleIds:['p3'], photoIds:[], private:false },
+    { id:'m5', date:'2025-12-09', caption:'Winter lights walk (On This Day)', placeId:'pl1', peopleIds:['p5'], photoIds:[], private:false },
+    { id:'m6', date:'2025-10-13', caption:'Bridge of Lies', placeId:'pl1', peopleIds:['p1','p5'], photoIds:[], private:false },
+    { id:'m7', date:'2025-08-04', caption:'Old town dinner in Brasov', placeId:'pl2', peopleIds:['p4'], photoIds:[], private:false },
+    { id:'m8', date:'2025-03-19', caption:'Ramen near Soho', placeId:'pl5', peopleIds:['p6'], photoIds:[], private:false },
+    { id:'m9', date:'2024-09-17', caption:'Sunset at Miradouro de Santa Catarina', placeId:'pl4', peopleIds:['p8'], photoIds:[], private:true },
+    { id:'m10', date:'2024-07-09', caption:'Mom’s birthday dinner', placeId:'pl1', peopleIds:['p5','p2'], photoIds:[], private:false },
+    { id:'m11', date:'2024-05-22', caption:'Alex birthday climb', placeId:'pl2', peopleIds:['p4'], photoIds:[], private:false },
+    { id:'m12', date:'2024-03-03', caption:'Mihai birthday road trip', placeId:'pl6', peopleIds:['p2'], photoIds:[], private:false }
+  ];
+  return { people, places, moments, trips, reminders: [], firstNoticeDismissed: false };
+}
+
+let state;
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  state = raw ? JSON.parse(raw) : seedMemoryData();
+  if (!raw) localStorage.setItem(STORE_KEY, JSON.stringify(state));
+} catch (err) {
+  state = seedMemoryData();
+  $('#storage-error').style.display = 'flex';
+  $('#storage-error').textContent = 'Local storage is unavailable. Changes will not persist after closing.';
+}
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch (_) {
+    $('#storage-error').style.display = 'flex';
+    $('#storage-error').textContent = 'Could not save to localStorage.';
+  }
+}
+
+if (!state.firstNoticeDismissed) $('#first-notice').style.display = 'flex';
+$('#dismiss-notice').onclick = () => { state.firstNoticeDismissed = true; save(); $('#first-notice').style.display = 'none'; };
+
+let currentTab = 'home';
+let showPrivate = false;
+let searchQuery = '';
+let peopleFilter = 'ALL';
+let peopleSort = 'name';
+
+function readHash() {
+  const h = location.hash.replace('#','').toLowerCase();
+  if (['home','people','places','moments','map','birthdays'].includes(h)) currentTab = h;
+}
+readHash();
+window.addEventListener('hashchange', () => { readHash(); render(); });
+function setTab(t) { currentTab = t; if (location.hash.replace('#','') !== t) history.replaceState(null, '', '#' + t); render(); }
+
+function visiblePeople() {
+  return state.people.filter(p => (showPrivate || !p.private) && (!searchQuery || JSON.stringify(p).toLowerCase().includes(searchQuery)));
+}
+function visiblePlaces() {
+  return state.places.filter(pl => !searchQuery || JSON.stringify(pl).toLowerCase().includes(searchQuery));
+}
+function visibleMoments() {
+  return state.moments.filter(m => (showPrivate || !m.private) && (!searchQuery || JSON.stringify(m).toLowerCase().includes(searchQuery)));
+}
+
+function photoHTML(photoId, fallbackText, alt = 'Memory photo') {
+  const url = photoId && photoCache.get(photoId);
+  if (url) return `<img src="${url}" alt="${esc(alt)}">`;
+  return `<div class="mono" style="color:var(--cyan);font-size:16px;text-align:center;padding:8px">${esc(fallbackText)}</div>`;
+}
+
+function renderHome() {
+  const today = isoDate();
+  const mmdd = today.slice(5);
+  const bdays = visiblePeople().filter(p => p.birthday).map(p => ({ p, ...nextBirthdayInfo(p.birthday) })).sort((a,b) => a.days - b.days).slice(0, 5);
+  const onThisDay = visibleMoments().filter(m => m.date.slice(5) === mmdd && m.date !== today);
+  const recent = [...visibleMoments()].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const stale = visiblePeople().filter(p => p.lastContacted && Math.round((new Date(today) - new Date(p.lastContacted)) / 86400000) >= 30);
+
+  $('#view').innerHTML = `<div class="home-grid">
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">01 // UPCOMING BIRTHDAYS</span><span class="panel-sub">${state.people.length} PEOPLE · ${state.places.length} PLACES · ${photoCache.size} PHOTOS</span></div>
+      ${bdays.map(b => `<div class="item-card" style="flex-direction:row;align-items:center;justify-content:space-between" data-person="${b.p.id}">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar-circle">${b.p.photoId && photoCache.get(b.p.photoId) ? `<img src="${photoCache.get(b.p.photoId)}" alt="${esc(b.p.name)}">` : initials(b.p.name)}</div>
+          <div><strong>${esc(b.p.name)}</strong><div class="panel-sub">${b.p.birthday} (turns ${b.age})</div></div>
+        </div>
+        <span class="tag">${b.days === 0 ? 'TODAY' : `in ${b.days} days`}</span>
+      </div>`).join('') || '<p class="panel-sub">No upcoming birthdays.</p>'}
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">02 // ON THIS DAY (${mmdd})</span></div>
+      ${onThisDay.map(m => `<div class="item-card" data-moment="${m.id}">
+        <div class="photo-frame" style="height:120px">${photoHTML(m.photoIds?.[0], m.date, m.caption)}</div>
+        <div><strong>${esc(m.caption)}</strong> <span class="panel-sub">(${m.date})</span></div>
+      </div>`).join('') || '<p class="panel-sub">No memories from this date in previous years.</p>'}
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">03 // RECENT MEMORIES</span></div>
+      <div class="cards-grid">${recent.map(m => `<div class="item-card" data-moment="${m.id}">
+        <div class="photo-frame">${photoHTML(m.photoIds?.[0], m.date, m.caption)}</div>
+        <div style="font-size:13px"><strong>${esc(m.caption)}</strong></div>
+        <div class="panel-sub">${m.date}</div>
+      </div>`).join('')}</div>
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">04 // PEOPLE YOU HAVEN'T TALKED TO (30+ DAYS)</span></div>
+      ${stale.map(p => `<div class="item-card" style="cursor:default">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong data-person="${p.id}" style="cursor:pointer">${esc(p.name)}</strong>
+          <span class="panel-sub">Last: ${p.lastContacted}</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input class="search-in" style="flex:1" placeholder="Quick message note..." aria-label="Message shortcut for ${esc(p.name)}">
+          <button class="small-btn cyan" data-contacted="${p.id}">MARK CONTACTED</button>
+        </div>
+      </div>`).join('') || '<p class="panel-sub">You are caught up with everyone!</p>'}
+    </section>
+  </div>`;
+
+  $$('[data-contacted]').forEach(b => b.onclick = () => {
+    const p = state.people.find(x => x.id === b.dataset.contacted);
+    if (p) { p.lastContacted = isoDate(); save(); render(); }
+  });
+}
+
+function renderPeople() {
+  let list = visiblePeople().filter(p => peopleFilter === 'ALL' || p.relationship.toUpperCase() === peopleFilter);
+  if (peopleSort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+  else list.sort((a,b) => nextBirthdayInfo(a.birthday).days - nextBirthdayInfo(b.birthday).days);
+
+  $('#view').innerHTML = `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+    <div class="panel-head"><span class="panel-title">01 // PEOPLE (${list.length})</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${['ALL','FAMILY','FRIENDS','WORK','OTHER'].map(f => `<button class="small-btn ${peopleFilter===f?'cyan':''}" data-pfilter="${f}">${f}</button>`).join('')}
+        <select id="psort" class="small-btn" aria-label="Sort people"><option value="name" ${peopleSort==='name'?'selected':''}>Sort: Name</option><option value="bday" ${peopleSort==='bday'?'selected':''}>Sort: Birthday</option></select>
+      </div>
+    </div>
+    <div class="cards-grid">${list.map(p => {
+      const b = nextBirthdayInfo(p.birthday);
+      return `<div class="item-card" data-person="${p.id}">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar-circle">${p.photoId && photoCache.get(p.photoId) ? `<img src="${photoCache.get(p.photoId)}" alt="${esc(p.name)}">` : initials(p.name)}</div>
+          <div><strong>${esc(p.name)}</strong><div class="panel-sub">${esc(p.city || '')}</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="tag">${esc(p.relationship)}</span>
+          <span class="panel-sub">${p.birthday ? `Bday in ${b.days}d` : ''}</span>
+        </div>
+      </div>`;
+    }).join('')}</div>
+  </section>`;
+
+  $$('[data-pfilter]').forEach(b => b.onclick = () => { peopleFilter = b.dataset.pfilter; render(); });
+  $('#psort').onchange = e => { peopleSort = e.target.value; render(); };
+}
+
+function renderPlaces() {
+  const list = visiblePlaces();
+  $('#view').innerHTML = `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+    <div class="panel-head"><span class="panel-title">01 // PLACES (${list.length})</span></div>
+    <div class="cards-grid">${list.map(pl => `<div class="item-card" data-place="${pl.id}">
+      <div class="photo-frame">${photoHTML(pl.coverPhotoId, pl.city, pl.name)}</div>
+      <strong>${esc(pl.name)}</strong>
+      <div class="panel-sub">${esc(pl.city)}, ${esc(pl.country)} · ${pl.startDate || ''}</div>
+      <div class="panel-sub">${'★'.repeat(pl.rating || 0)}</div>
+    </div>`).join('')}</div>
+  </section>`;
+}
+
+function renderMoments() {
+  const list = [...visibleMoments()].sort((a,b) => b.date.localeCompare(a.date));
+  const byYear = {};
+  list.forEach(m => { const y = m.date.slice(0,4); (byYear[y] = byYear[y] || []).push(m); });
+  const years = Object.keys(byYear).sort((a,b) => b.localeCompare(a));
+
+  $('#view').innerHTML = `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+    <div class="panel-head"><span class="panel-title">01 // MOMENTS TIMELINE (${list.length})</span>
+      <div style="display:flex;gap:6px">${years.map(y => `<a class="small-btn" href="#yr-${y}" onclick="document.getElementById('yr-${y}').scrollIntoView();return false">${y}</a>`).join('')}</div>
+    </div>
+    ${years.map(y => `<div id="yr-${y}" style="margin-top:8px">
+      <h3 class="panel-title" style="margin-bottom:8px">${y}</h3>
+      <div class="moments-grid">${byYear[y].map(m => `<div class="item-card" data-moment="${m.id}">
+        <div class="photo-frame">${photoHTML(m.photoIds?.[0], m.date, m.caption)}</div>
+        <strong>${esc(m.caption)}</strong>
+        <div class="panel-sub">${m.date}</div>
+      </div>`).join('')}</div>
+    </div>`).join('')}
+  </section>`;
+}
+
+function renderMap() {
+  const list = visiblePlaces();
+  const countries = new Set(list.map(p => p.country).filter(Boolean));
+  const pins = list.map(pl => {
+    const x = ((pl.lng + 180) / 360) * 800;
+    const y = ((90 - pl.lat) / 180) * 380;
+    return `<g data-place="${pl.id}" style="cursor:pointer">
+      <circle cx="${x}" cy="${y}" r="6" fill="#ff8a2a" stroke="#4fd8f0" stroke-width="2"/>
+      <text x="${x + 9}" y="${y + 4}" fill="#e8f4f9" font-family="JetBrains Mono" font-size="11">${esc(pl.city)}</text>
+    </g>`;
+  }).join('');
+
+  $('#view').innerHTML = `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+    <div class="panel-head"><span class="panel-title">01 // WORLD MAP</span><span class="panel-sub">${list.length} places in ${countries.size} countries</span></div>
+    <svg class="map-svg" viewBox="0 0 800 380" role="img" aria-label="World map of visited places">
+      <rect width="800" height="380" fill="#030a12"/>
+      <line x1="0" y1="190" x2="800" y2="190" stroke="rgba(79,216,240,0.12)" stroke-dasharray="4 4"/>
+      <line x1="400" y1="0" x2="400" y2="380" stroke="rgba(79,216,240,0.12)" stroke-dasharray="4 4"/>
+      ${pins}
+    </svg>
+  </section>`;
+}
+
+function renderBirthdays() {
+  const list = visiblePeople().filter(p => p.birthday).map(p => ({ p, ...nextBirthdayInfo(p.birthday) })).sort((a,b) => a.days - b.days);
+  $('#view').innerHTML = `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+    <div class="panel-head"><span class="panel-title">01 // BIRTHDAYS</span></div>
+    <div class="cards-grid">${list.map(b => {
+      const hasRem = state.reminders.includes(b.p.id);
+      return `<div class="item-card" style="cursor:default">
+        <div style="display:flex;align-items:center;gap:10px" data-person="${b.p.id}">
+          <div class="avatar-circle">${initials(b.p.name)}</div>
+          <div><strong>${esc(b.p.name)}</strong><div class="panel-sub">${b.p.birthday} · turns ${b.age}</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="tag">${b.days === 0 ? 'TODAY' : `in ${b.days}d`}</span>
+          <button class="small-btn ${hasRem?'cyan':''}" data-brem="${b.p.id}">${hasRem ? 'REMINDER ON' : '+ ADD REMINDER'}</button>
+        </div>
+      </div>`;
+    }).join('')}</div>
+  </section>`;
+
+  $$('[data-brem]').forEach(b => b.onclick = () => {
+    const id = b.dataset.brem;
+    state.reminders = state.reminders.includes(id) ? state.reminders.filter(x => x !== id) : [...state.reminders, id];
+    save(); render();
+  });
+}
+
+// Modals
+function openAddModal(type = 'person') {
+  const body = $('#add-body');
+  if (type === 'person') {
+    body.innerHTML = `<form id="add-form">
+      <div class="form-row"><label>FULL NAME</label><input name="name" required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="form-row"><label>RELATIONSHIP</label><select name="relationship"><option>Friends</option><option>Family</option><option>Work</option><option>Other</option></select></div>
+        <div class="form-row"><label>BIRTHDAY</label><input type="date" name="birthday"></div>
+        <div class="form-row"><label>CITY</label><input name="city"></div>
+        <div class="form-row"><label>PRIVATE?</label><select name="private"><option value="false">No</option><option value="true">Yes</option></select></div>
+      </div>
+      <div class="form-row"><label>PHOTO</label><input type="file" name="photo" accept="image/*"></div>
+      <div class="form-row"><label>NOTES</label><textarea name="notes" rows="2"></textarea></div>
+      <div class="btn-row"><button type="submit" class="small-btn cyan">SAVE PERSON</button></div>
+    </form>`;
+    $('#add-form').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target;
+      let photoId = '';
+      if (f.photo.files[0]) {
+        photoId = 'ph-' + Date.now();
+        await savePhotoBlob(photoId, await resizeImageFile(f.photo.files[0]));
+      }
+      state.people.push({ id:'p'+Date.now(), name:f.name.value, relationship:f.relationship.value, birthday:f.birthday.value, city:f.city.value, notes:f.notes.value, photoId, lastContacted:isoDate(), private:f.private.value==='true', giftIdeas:[], importantDates:[] });
+      save(); $('#add-modal').close(); render();
+    };
+  } else if (type === 'place') {
+    body.innerHTML = `<form id="add-form">
+      <div class="form-row"><label>PLACE NAME</label><input name="name" required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="form-row"><label>CITY</label><input name="city" required></div>
+        <div class="form-row"><label>COUNTRY</label><input name="country" required></div>
+        <div class="form-row"><label>START DATE</label><input type="date" name="startDate" value="${isoDate()}"></div>
+        <div class="form-row"><label>RATING (1-5)</label><input type="number" name="rating" min="1" max="5" value="5"></div>
+      </div>
+      <div class="form-row"><label>NOTES</label><textarea name="notes" rows="2"></textarea></div>
+      <div class="btn-row"><button type="submit" class="small-btn cyan">SAVE PLACE</button></div>
+    </form>`;
+    $('#add-form').onsubmit = e => {
+      e.preventDefault();
+      const f = e.target;
+      state.places.push({ id:'pl'+Date.now(), name:f.name.value, city:f.city.value, country:f.country.value, lat:45.8, lng:24.1, startDate:f.startDate.value, notes:f.notes.value, rating:+f.rating.value, peopleIds:[] });
+      save(); $('#add-modal').close(); render();
+    };
+  } else {
+    body.innerHTML = `<form id="add-form">
+      <div class="form-row"><label>CAPTION</label><input name="caption" required></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="form-row"><label>DATE</label><input type="date" name="date" value="${isoDate()}"></div>
+        <div class="form-row"><label>PLACE</label><select name="placeId"><option value="">None</option>${state.places.map(pl=>`<option value="${pl.id}">${esc(pl.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row"><label>PHOTOS</label><input type="file" name="photos" accept="image/*" multiple></div>
+      <div class="btn-row"><button type="submit" class="small-btn cyan">SAVE MOMENT</button></div>
+    </form>`;
+    $('#add-form').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target;
+      const photoIds = [];
+      for (const file of f.photos.files) {
+        const pid = 'ph-' + Date.now() + Math.random().toString(36).slice(2,5);
+        await savePhotoBlob(pid, await resizeImageFile(file));
+        photoIds.push(pid);
+      }
+      state.moments.push({ id:'m'+Date.now(), date:f.date.value, caption:f.caption.value, placeId:f.placeId.value, peopleIds:[], photoIds, private:false });
+      save(); $('#add-modal').close(); render();
+    };
+  }
+  $('#add-modal').showModal();
+}
+
+function openPersonDetail(id) {
+  const p = state.people.find(x => x.id === id);
+  if (!p) return;
+  const b = nextBirthdayInfo(p.birthday);
+  const shared = state.moments.filter(m => m.peopleIds?.includes(id));
+  $('#detail-title').textContent = p.name.toUpperCase();
+  $('#detail-body').innerHTML = `<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+    <div class="avatar-circle">${p.photoId && photoCache.get(p.photoId) ? `<img src="${photoCache.get(p.photoId)}" alt="${esc(p.name)}">` : initials(p.name)}</div>
+    <div><div><span class="tag">${esc(p.relationship)}</span> ${p.private?'<span class="tag priv">PRIVATE</span>':''}</div><div class="panel-sub">${esc(p.city)} · Birthday: ${p.birthday || '—'} (in ${b.days}d)</div></div>
+  </div>
+  <p style="margin-bottom:8px">${esc(p.notes || 'No notes.')}</p>
+  <div class="panel-sub" style="margin-bottom:10px">Shared moments: ${shared.length}</div>
+  <div class="btn-row"><button class="small-btn" id="del-person">DELETE PERSON</button></div>`;
+  $('#del-person').onclick = () => {
+    if (confirm(`Delete ${p.name}?`)) { state.people = state.people.filter(x => x.id !== id); save(); $('#detail-modal').close(); render(); }
+  };
+  $('#detail-modal').showModal();
+}
+
+function openPlaceDetail(id) {
+  const pl = state.places.find(x => x.id === id);
+  if (!pl) return;
+  $('#detail-title').textContent = pl.name.toUpperCase();
+  $('#detail-body').innerHTML = `<div class="panel-sub" style="margin-bottom:8px">${esc(pl.city)}, ${esc(pl.country)} · ${pl.startDate || ''} · ${'★'.repeat(pl.rating||0)}</div>
+  <p>${esc(pl.notes || '')}</p>`;
+  $('#detail-modal').showModal();
+}
+
+function openMomentDetail(id) {
+  const m = state.moments.find(x => x.id === id);
+  if (!m) return;
+  $('#detail-title').textContent = `MOMENT // ${m.date}`;
+  $('#detail-body').innerHTML = `<div class="photo-frame" style="margin-bottom:10px">${photoHTML(m.photoIds?.[0], m.date, m.caption)}</div>
+  <p style="margin-bottom:10px">${esc(m.caption)}</p>
+  <div class="btn-row"><button class="small-btn" id="del-moment">DELETE</button></div>`;
+  $('#del-moment').onclick = () => { state.moments = state.moments.filter(x => x.id !== id); save(); $('#detail-modal').close(); render(); };
+  $('#detail-modal').showModal();
+}
+
+// Command Bar
+$('#cmd-form').onsubmit = e => {
+  e.preventDefault();
+  const q = $('#cmd-input').value.trim();
+  if (!q) return;
+  const box = $('#cmd-confirm');
+  if (/^who is (.+)\??$/i.test(q)) {
+    const name = q.match(/^who is (.+)\??$/i)[1].trim().toLowerCase();
+    const p = state.people.find(x => x.name.toLowerCase().includes(name));
+    if (p) openPersonDetail(p.id);
+    else { box.style.display = 'flex'; box.innerHTML = `<span>No person matching "${esc(name)}".</span><button class="small-btn" onclick="this.parentElement.style.display='none'">OK</button>`; }
+  } else {
+    box.style.display = 'flex';
+    box.innerHTML = `<span>Save memory: "${esc(q)}"?</span><div style="display:flex;gap:6px"><button class="small-btn cyan" id="cmd-save">SAVE</button><button class="small-btn" onclick="this.closest('.notice').style.display='none'">CANCEL</button></div>`;
+    $('#cmd-save').onclick = () => {
+      state.moments.push({ id:'m'+Date.now(), date:isoDate(), caption:q, placeId:'', peopleIds:[], photoIds:[], private:false });
+      save(); box.style.display = 'none'; $('#cmd-input').value = ''; render();
+    };
+  }
+};
+
+// Events
+$('#tabs').onclick = e => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); };
+$('#search').oninput = e => { searchQuery = e.target.value.toLowerCase(); render(); };
+$('#open-add').onclick = () => openAddModal('person');
+$$('[data-add-type]').forEach(b => b.onclick = () => openAddModal(b.dataset.addType));
+$('#close-add').onclick = () => $('#add-modal').close();
+$('#close-detail').onclick = () => $('#detail-modal').close();
+$('#toggle-private').onclick = () => { showPrivate = !showPrivate; $('#toggle-private').textContent = showPrivate ? 'HIDE PRIVATE' : 'SHOW PRIVATE'; render(); };
+$('#back-hud').onclick = () => { location.href = 'index.html'; };
+
+$('#export-btn').onclick = () => {
+  const data = JSON.stringify({ state, photos: Object.fromEntries(photoCache) }, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = `friday-memory-${isoDate()}.json`;
+  a.click();
+};
+$('#import-btn').onclick = () => $('#import-file').click();
+$('#import-file').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = async ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (parsed.state) state = parsed.state;
+      if (parsed.photos) for (const [k,v] of Object.entries(parsed.photos)) await savePhotoBlob(k, v);
+      save(); render();
+    } catch (_) { alert('Invalid memory export file.'); }
+  };
+  r.readAsText(f);
+};
+
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-person]');
+  if (p) return openPersonDetail(p.dataset.person);
+  const pl = e.target.closest('[data-place]');
+  if (pl) return openPlaceDetail(pl.dataset.place);
+  const m = e.target.closest('[data-moment]');
+  if (m) return openMomentDetail(m.dataset.moment);
+});
+
+function render() {
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
+  if (currentTab === 'home') renderHome();
+  else if (currentTab === 'people') renderPeople();
+  else if (currentTab === 'places') renderPlaces();
+  else if (currentTab === 'moments') renderMoments();
+  else if (currentTab === 'map') renderMap();
+  else if (currentTab === 'birthdays') renderBirthdays();
+}
+
+loadAllPhotos();
+render();
+})();
+</script>
+</body>
+</html>
