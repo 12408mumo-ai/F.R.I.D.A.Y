@@ -202,7 +202,15 @@ function getDB() {
   });
   return dbPromise;
 }
-const photoCache = new Map();
+const photoCache = new Map([
+  ['seed-p1', 'image-search/portrait-headshot-smiling-person-1.jpg'],
+  ['seed-p2', 'image-search/portrait-headshot-smiling-person-2.jpg'],
+  ['seed-p3', 'image-search/portrait-headshot-smiling-person-3.jpg'],
+  ['seed-p4', 'image-search/portrait-headshot-smiling-person-4.jpg'],
+  ['seed-sibiu', 'image-search/sibiu-romania-old-town-square-2.jpg'],
+  ['seed-ams', 'image-search/amsterdam-canals-evening-2.jpg'],
+  ['seed-lis', 'image-search/lisbon-miradouro-sunset-2.jpg']
+]);
 async function savePhotoBlob(id, dataUrl) {
   photoCache.set(id, dataUrl);
   try {
@@ -249,20 +257,20 @@ function resizeImageFile(file) {
 function seedMemoryData() {
   const today = isoDate();
   const people = [
-    { id:'p1', name:'Sara Popescu', nickname:'Sar', relationship:'Friends', birthday:'1996-12-20', phone:'+40 722 100 201', email:'sara@example.com', city:'Bucharest', howWeMet:'University hackathon', notes:'Loves specialty coffee and mountain hikes.', favourites:'Espresso, Indie folk', giftIdeas:['Ceramic pour-over'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-45), private:false },
-    { id:'p2', name:'Mihai Ionescu', nickname:'Mishu', relationship:'Family', birthday:'1992-03-03', phone:'+40 722 100 202', email:'mihai@example.com', city:'Cluj', howWeMet:'Brother', notes:'Always up for a road trip.', favourites:'Pizza, Jazz', giftIdeas:['Vinyl record'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-5), private:false },
-    { id:'p3', name:'Elena Radu', nickname:'El', relationship:'Work', birthday:'1994-01-15', phone:'', email:'elena@example.com', city:'Amsterdam', howWeMet:'Product team', notes:'Great systems thinker.', favourites:'Matcha', giftIdeas:[], importantDates:[], photoId:'', lastContacted:offsetDate(today,-38), private:false },
-    { id:'p4', name:'Alexandru Dumitru', nickname:'Alex', relationship:'Friends', birthday:'1995-05-22', phone:'', email:'', city:'Brasov', howWeMet:'Climbing gym', notes:'Knows every trail in Piatra Craiului.', favourites:'Tacos', giftIdeas:['Chalk bag'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-12), private:false },
+    { id:'p1', name:'Sara Popescu', nickname:'Sar', relationship:'Friends', birthday:'1996-12-20', phone:'+40 722 100 201', email:'sara@example.com', city:'Bucharest', howWeMet:'University hackathon', notes:'Loves specialty coffee and mountain hikes.', favourites:'Espresso, Indie folk', giftIdeas:['Ceramic pour-over'], importantDates:[], photoId:'seed-p1', lastContacted:offsetDate(today,-45), private:false },
+    { id:'p2', name:'Mihai Ionescu', nickname:'Mishu', relationship:'Family', birthday:'1992-03-03', phone:'+40 722 100 202', email:'mihai@example.com', city:'Cluj', howWeMet:'Brother', notes:'Always up for a road trip.', favourites:'Pizza, Jazz', giftIdeas:['Vinyl record'], importantDates:[], photoId:'seed-p2', lastContacted:offsetDate(today,-5), private:false },
+    { id:'p3', name:'Elena Radu', nickname:'El', relationship:'Work', birthday:'1994-01-15', phone:'', email:'elena@example.com', city:'Amsterdam', howWeMet:'Product team', notes:'Great systems thinker.', favourites:'Matcha', giftIdeas:[], importantDates:[], photoId:'seed-p3', lastContacted:offsetDate(today,-38), private:false },
+    { id:'p4', name:'Alexandru Dumitru', nickname:'Alex', relationship:'Friends', birthday:'1995-05-22', phone:'', email:'', city:'Brasov', howWeMet:'Climbing gym', notes:'Knows every trail in Piatra Craiului.', favourites:'Tacos', giftIdeas:['Chalk bag'], importantDates:[], photoId:'seed-p4', lastContacted:offsetDate(today,-12), private:false },
     { id:'p5', name:'Maria Georgescu', nickname:'Mari', relationship:'Family', birthday:'1968-07-09', phone:'', email:'', city:'Sibiu', howWeMet:'Mom', notes:'Best apple pie.', favourites:'Gardening', giftIdeas:['Botanical book'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-2), private:false },
     { id:'p6', name:'David Chen', nickname:'Dave', relationship:'Work', birthday:'1991-09-18', phone:'', email:'', city:'London', howWeMet:'Conference', notes:'Met at KubeCon.', favourites:'Ramen', giftIdeas:[], importantDates:[], photoId:'', lastContacted:offsetDate(today,-60), private:false },
     { id:'p7', name:'Ioana Marinescu', nickname:'Io', relationship:'Friends', birthday:'1997-11-04', phone:'', email:'', city:'Bucharest', howWeMet:'Book club', notes:'Photographer.', favourites:'Film cameras', giftIdeas:['35mm film'], importantDates:[], photoId:'', lastContacted:offsetDate(today,-18), private:false },
     { id:'p8', name:'Lucas Vance', nickname:'Luc', relationship:'Other', birthday:'1993-04-11', phone:'', email:'', city:'Berlin', howWeMet:'Hostel in Lisbon', notes:'Private contact note.', favourites:'Techno', giftIdeas:[], importantDates:[], photoId:'', lastContacted:offsetDate(today,-90), private:true }
   ];
   const places = [
-    { id:'pl1', name:'Sibiu Old Town', city:'Sibiu', country:'Romania', lat:45.798, lng:24.125, startDate:'2025-10-12', endDate:'2025-10-14', tripId:'tr1', notes:'Autumn walk through Piata Mare.', rating:5, coverPhotoId:'', peopleIds:['p1','p5'] },
-    { id:'pl2', name:'Brasov & Tampa', city:'Brasov', country:'Romania', lat:45.642, lng:25.588, startDate:'2025-08-04', endDate:'2025-08-06', tripId:'tr1', notes:'Sunset from Tampa peak.', rating:5, coverPhotoId:'', peopleIds:['p4'] },
-    { id:'pl3', name:'Amsterdam Canals', city:'Amsterdam', country:'Netherlands', lat:52.367, lng:4.904, startDate:'2026-04-10', endDate:'2026-04-13', tripId:'', notes:'Cycling along Prinsengracht.', rating:4, coverPhotoId:'', peopleIds:['p3'] },
-    { id:'pl4', name:'Lisbon Miradouros', city:'Lisbon', country:'Portugal', lat:38.722, lng:-9.139, startDate:'2024-09-15', endDate:'2024-09-20', tripId:'', notes:'Pastel de nata every morning.', rating:5, coverPhotoId:'', peopleIds:['p8'] },
+    { id:'pl1', name:'Sibiu Old Town', city:'Sibiu', country:'Romania', lat:45.798, lng:24.125, startDate:'2025-10-12', endDate:'2025-10-14', tripId:'tr1', notes:'Autumn walk through Piata Mare.', rating:5, coverPhotoId:'seed-sibiu', peopleIds:['p1','p5'] },
+    { id:'pl2', name:'Brasov & Tampa', city:'Brasov', country:'Romania', lat:45.642, lng:25.588, startDate:'2025-08-04', endDate:'2025-08-06', tripId:'tr1', notes:'Sunset from Tampa peak.', rating:5, coverPhotoId:'seed-sibiu', peopleIds:['p4'] },
+    { id:'pl3', name:'Amsterdam Canals', city:'Amsterdam', country:'Netherlands', lat:52.367, lng:4.904, startDate:'2026-04-10', endDate:'2026-04-13', tripId:'', notes:'Cycling along Prinsengracht.', rating:4, coverPhotoId:'seed-ams', peopleIds:['p3'] },
+    { id:'pl4', name:'Lisbon Miradouros', city:'Lisbon', country:'Portugal', lat:38.722, lng:-9.139, startDate:'2024-09-15', endDate:'2024-09-20', tripId:'', notes:'Pastel de nata every morning.', rating:5, coverPhotoId:'seed-lis', peopleIds:['p8'] },
     { id:'pl5', name:'London Southbank', city:'London', country:'UK', lat:51.507, lng:-0.127, startDate:'2025-03-18', endDate:'2025-03-20', tripId:'', notes:'Rainy walk by the Thames.', rating:4, coverPhotoId:'', peopleIds:['p6'] },
     { id:'pl6', name:'Cluj Botanical Garden', city:'Cluj-Napoca', country:'Romania', lat:46.771, lng:23.623, startDate:'2026-06-01', endDate:'2026-06-02', tripId:'', notes:'Weekend coffee with Mihai.', rating:5, coverPhotoId:'', peopleIds:['p2'] }
   ];
