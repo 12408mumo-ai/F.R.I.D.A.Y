@@ -109,8 +109,6 @@ dialog::backdrop{background:rgba(2,6,10,0.8);backdrop-filter:blur(3px)}
         <button class="tab-btn" data-tab="people">PEOPLE</button>
         <button class="tab-btn" data-tab="places">PLACES</button>
         <button class="tab-btn" data-tab="moments">MOMENTS</button>
-        <button class="tab-btn" data-tab="map">MAP</button>
-        <button class="tab-btn" data-tab="birthdays">BIRTHDAYS</button>
       </nav>
     </div>
     <div class="top-controls">
@@ -316,7 +314,7 @@ let peopleSort = 'name';
 
 function readHash() {
   const h = location.hash.replace('#','').toLowerCase();
-  if (['home','people','places','moments','map','birthdays'].includes(h)) currentTab = h;
+  if (['home','people','places','moments'].includes(h)) currentTab = h;
 }
 readHash();
 window.addEventListener('hashchange', () => { readHash(); render(); });
@@ -332,10 +330,14 @@ function visibleMoments() {
   return state.moments.filter(m => (showPrivate || !m.private) && (!searchQuery || JSON.stringify(m).toLowerCase().includes(searchQuery)));
 }
 
+function makeSceneImg(label, c1 = '#0a2540', c2 = '#ff8a2a') {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="#040c14"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><circle cx="310" cy="70" r="36" fill="${c2}" opacity="0.35"/><path d="M0 240 L110 150 L210 215 L300 130 L400 220 L400 300 L0 300 Z" fill="${c2}" opacity="0.22"/><path d="M0 265 L140 195 L260 250 L400 185 L400 300 L0 300 Z" fill="#4fd8f0" opacity="0.18"/><text x="20" y="275" fill="#e8f4f9" font-family="monospace" font-size="18">${esc(label).slice(0,26)}</text></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
 function photoHTML(photoId, fallbackText, alt = 'Memory photo') {
-  const url = photoId && photoCache.get(photoId);
-  if (url) return `<img src="${url}" alt="${esc(alt)}">`;
-  return `<div class="mono" style="color:var(--cyan);font-size:16px;text-align:center;padding:8px">${esc(fallbackText)}</div>`;
+  const url = (photoId && photoCache.get(photoId)) || makeSceneImg(fallbackText);
+  return `<img src="${url}" alt="${esc(alt)}">`;
 }
 
 function renderHome() {
@@ -587,13 +589,40 @@ function openPersonDetail(id) {
   const b = nextBirthdayInfo(p.birthday);
   const shared = state.moments.filter(m => m.peopleIds?.includes(id));
   $('#detail-title').textContent = p.name.toUpperCase();
-  $('#detail-body').innerHTML = `<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
-    <div class="avatar-circle">${p.photoId && photoCache.get(p.photoId) ? `<img src="${photoCache.get(p.photoId)}" alt="${esc(p.name)}">` : initials(p.name)}</div>
-    <div><div><span class="tag">${esc(p.relationship)}</span> ${p.private?'<span class="tag priv">PRIVATE</span>':''}</div><div class="panel-sub">${esc(p.city)} · Birthday: ${p.birthday || '—'} (in ${b.days}d)</div></div>
-  </div>
-  <p style="margin-bottom:8px">${esc(p.notes || 'No notes.')}</p>
-  <div class="panel-sub" style="margin-bottom:10px">Shared moments: ${shared.length}</div>
-  <div class="btn-row"><button class="small-btn" id="del-person">DELETE PERSON</button></div>`;
+  $('#detail-body').innerHTML = `<form id="edit-person-form">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+      <div class="avatar-circle">${p.photoId && photoCache.get(p.photoId) ? `<img src="${photoCache.get(p.photoId)}" alt="${esc(p.name)}">` : initials(p.name)}</div>
+      <div style="flex:1">
+        <div class="panel-sub">Birthday: ${p.birthday || '—'} (${b.days < 999 ? `in ${b.days}d` : 'no date'}) · Shared moments: ${shared.length}</div>
+        <label class="small-btn cyan" style="display:inline-block;margin-top:6px;cursor:pointer">CHANGE PROFILE PHOTO<input type="file" name="photo" accept="image/*" hidden></label>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="form-row"><label>NAME</label><input name="name" value="${esc(p.name)}" required></div>
+      <div class="form-row"><label>NICKNAME</label><input name="nickname" value="${esc(p.nickname || '')}"></div>
+      <div class="form-row"><label>RELATIONSHIP</label><select name="relationship">${['Friends','Family','Work','Other'].map(r=>`<option ${p.relationship===r?'selected':''}>${r}</option>`).join('')}</select></div>
+      <div class="form-row"><label>BIRTHDAY</label><input type="date" name="birthday" value="${esc(p.birthday || '')}"></div>
+      <div class="form-row"><label>CITY</label><input name="city" value="${esc(p.city || '')}"></div>
+      <div class="form-row"><label>PHONE</label><input name="phone" value="${esc(p.phone || '')}"></div>
+    </div>
+    <div class="form-row"><label>NOTES</label><textarea name="notes" rows="2">${esc(p.notes || '')}</textarea></div>
+    <div class="btn-row">
+      <button type="button" class="small-btn" id="del-person">DELETE PERSON</button>
+      <button type="submit" class="small-btn cyan">SAVE CHANGES</button>
+    </div>
+  </form>`;
+  $('#edit-person-form').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.photo.files[0]) {
+      const pid = 'ph-' + Date.now();
+      await savePhotoBlob(pid, await resizeImageFile(f.photo.files[0]));
+      p.photoId = pid;
+    }
+    p.name = f.name.value; p.nickname = f.nickname.value; p.relationship = f.relationship.value;
+    p.birthday = f.birthday.value; p.city = f.city.value; p.phone = f.phone.value; p.notes = f.notes.value;
+    save(); $('#detail-modal').close(); render();
+  };
   $('#del-person').onclick = () => {
     if (confirm(`Delete ${p.name}?`)) { state.people = state.people.filter(x => x.id !== id); save(); $('#detail-modal').close(); render(); }
   };
@@ -604,8 +633,35 @@ function openPlaceDetail(id) {
   const pl = state.places.find(x => x.id === id);
   if (!pl) return;
   $('#detail-title').textContent = pl.name.toUpperCase();
-  $('#detail-body').innerHTML = `<div class="panel-sub" style="margin-bottom:8px">${esc(pl.city)}, ${esc(pl.country)} · ${pl.startDate || ''} · ${'★'.repeat(pl.rating||0)}</div>
-  <p>${esc(pl.notes || '')}</p>`;
+  $('#detail-body').innerHTML = `<form id="edit-place-form">
+    <div class="photo-frame" style="margin-bottom:10px;height:150px">${photoHTML(pl.coverPhotoId, pl.city, pl.name)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="form-row"><label>NAME</label><input name="name" value="${esc(pl.name)}" required></div>
+      <div class="form-row"><label>CITY</label><input name="city" value="${esc(pl.city)}"></div>
+      <div class="form-row"><label>COUNTRY</label><input name="country" value="${esc(pl.country)}"></div>
+      <div class="form-row"><label>RATING (1-5)</label><input type="number" name="rating" min="1" max="5" value="${pl.rating || 5}"></div>
+    </div>
+    <div class="form-row"><label>COVER PHOTO</label><input type="file" name="photo" accept="image/*"></div>
+    <div class="form-row"><label>NOTES</label><textarea name="notes" rows="2">${esc(pl.notes || '')}</textarea></div>
+    <div class="btn-row">
+      <button type="button" class="small-btn" id="del-place">DELETE PLACE</button>
+      <button type="submit" class="small-btn cyan">SAVE CHANGES</button>
+    </div>
+  </form>`;
+  $('#edit-place-form').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.photo.files[0]) {
+      const pid = 'ph-' + Date.now();
+      await savePhotoBlob(pid, await resizeImageFile(f.photo.files[0]));
+      pl.coverPhotoId = pid;
+    }
+    pl.name = f.name.value; pl.city = f.city.value; pl.country = f.country.value; pl.rating = +f.rating.value; pl.notes = f.notes.value;
+    save(); $('#detail-modal').close(); render();
+  };
+  $('#del-place').onclick = () => {
+    if (confirm(`Delete ${pl.name}?`)) { state.places = state.places.filter(x => x.id !== id); save(); $('#detail-modal').close(); render(); }
+  };
   $('#detail-modal').showModal();
 }
 
@@ -613,9 +669,27 @@ function openMomentDetail(id) {
   const m = state.moments.find(x => x.id === id);
   if (!m) return;
   $('#detail-title').textContent = `MOMENT // ${m.date}`;
-  $('#detail-body').innerHTML = `<div class="photo-frame" style="margin-bottom:10px">${photoHTML(m.photoIds?.[0], m.date, m.caption)}</div>
-  <p style="margin-bottom:10px">${esc(m.caption)}</p>
-  <div class="btn-row"><button class="small-btn" id="del-moment">DELETE</button></div>`;
+  $('#detail-body').innerHTML = `<form id="edit-moment-form">
+    <div class="photo-frame" style="margin-bottom:10px">${photoHTML(m.photoIds?.[0], m.date, m.caption)}</div>
+    <div class="form-row"><label>CAPTION</label><input name="caption" value="${esc(m.caption)}" required></div>
+    <div class="form-row"><label>DATE</label><input type="date" name="date" value="${esc(m.date)}" required></div>
+    <div class="form-row"><label>REPLACE PHOTO</label><input type="file" name="photo" accept="image/*"></div>
+    <div class="btn-row">
+      <button type="button" class="small-btn" id="del-moment">DELETE</button>
+      <button type="submit" class="small-btn cyan">SAVE</button>
+    </div>
+  </form>`;
+  $('#edit-moment-form').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.photo.files[0]) {
+      const pid = 'ph-' + Date.now();
+      await savePhotoBlob(pid, await resizeImageFile(f.photo.files[0]));
+      m.photoIds = [pid];
+    }
+    m.caption = f.caption.value; m.date = f.date.value;
+    save(); $('#detail-modal').close(); render();
+  };
   $('#del-moment').onclick = () => { state.moments = state.moments.filter(x => x.id !== id); save(); $('#detail-modal').close(); render(); };
   $('#detail-modal').showModal();
 }
@@ -689,8 +763,6 @@ function render() {
   else if (currentTab === 'people') renderPeople();
   else if (currentTab === 'places') renderPlaces();
   else if (currentTab === 'moments') renderMoments();
-  else if (currentTab === 'map') renderMap();
-  else if (currentTab === 'birthdays') renderBirthdays();
 }
 
 loadAllPhotos();
