@@ -306,8 +306,8 @@ function renderSubjects() {
     const tops = state.topics.filter(t => t.subjectId === sub.id);
     const avgConf = (tops.reduce((a,t) => a + t.confidence, 0) / Math.max(1, tops.length)).toFixed(1);
     return `<section class="panel" style="border-color:${sub.color}"><div class="dots"><span></span><span></span><span></span></div>
-      <div class="panel-head"><span class="panel-title" style="color:${sub.color}">${esc(sub.name)}</span><button class="small-btn" data-add-top="${sub.id}">+ TOPIC</button></div>
-      <div class="panel-sub">Avg conf: ${avgConf}/5 · ${tops.length} topics</div>
+      <div class="panel-head"><span class="panel-title" style="color:${sub.color}">${esc(sub.name)}</span><button class="small-btn" data-add-top="${sub.id}" ${tops.length>=7?'disabled title="Max 7 topics per subject"':''}>${tops.length>=7?'MAX 7':'+ TOPIC'}</button></div>
+      <div class="panel-sub">Avg conf: ${avgConf}/5 · ${tops.length}/7 topics</div>
       <div style="display:flex;flex-direction:column;gap:6px">${tops.map(t => {
         const idle = Math.round((new Date(today) - new Date(t.lastStudied)) / 86400000);
         return `<div class="item-row" data-topic="${t.id}" style="cursor:pointer">
@@ -330,6 +330,7 @@ function renderSubjects() {
 
   $$('[data-add-top]').forEach(b => b.onclick = () => {
     const subId = b.dataset.addTop;
+    if (state.topics.filter(t => t.subjectId === subId).length >= 7) return;
     $('#td-title').textContent = 'ADD TOPIC & STUDY PLAN';
     $('#td-body').innerHTML = `<form id="add-top-form">
       <div class="form-row"><label>TOPIC NAME</label><input name="name" required></div>
