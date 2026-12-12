@@ -84,6 +84,7 @@ dialog::backdrop{background:rgba(2,6,10,0.8)}
         <button class="tab-btn" data-tab="subjects">SUBJECTS</button>
         <button class="tab-btn" data-tab="review">REVIEW</button>
         <button class="tab-btn" data-tab="exams">EXAMS</button>
+        <button class="tab-btn" data-tab="reading">READING</button>
       </nav>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -151,7 +152,11 @@ function seedStudy() {
     { id:'ex1', subjectId:'sub1', date:offsetDate(today, 18), time:'09:00', location:'Room 204', plan:[] }
   ];
   const plan = topics.slice(0, 4).map(t => ({ date: today, topicId: t.id, minutes: 30, done: false }));
-  return { subjects, topics, cards, sessions, exams, plan, timer: { running: false, startedAt: null, accumulatedMs: 0, mode: 'pomodoro', durationMs: 25*60000, subjectId: 'sub1', topicId: 't1' } };
+  const books = [
+    { id:'b1', title:'Clean Architecture', author:'Robert C. Martin', deadline:offsetDate(today, 14), keyPoints:'Dependency rule: source code dependencies must point only inward.', status:'Reading' },
+    { id:'b2', title:'Dune', author:'Frank Herbert', deadline:offsetDate(today, 25), keyPoints:'Themes of ecology, politics, and human potential on Arrakis.', status:'Reading' }
+  ];
+  return { subjects, topics, cards, sessions, exams, plan, books, timer: { running: false, startedAt: null, accumulatedMs: 0, mode: 'pomodoro', durationMs: 25*60000, subjectId: 'sub1', topicId: 't1' } };
 }
 
 let state;
@@ -166,7 +171,7 @@ function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); 
 let currentTab = 'today';
 function readHash() {
   const h = location.hash.replace('#','').toLowerCase();
-  if (['today','subjects','review','exams'].includes(h)) currentTab = h;
+  if (['today','subjects','review','exams','reading'].includes(h)) currentTab = h;
 }
 readHash();
 window.addEventListener('hashchange', () => { readHash(); render(); });
@@ -293,30 +298,70 @@ function renderToday() {
 
 function renderSubjects() {
   const today = isoDate();
-  $('#view').innerHTML = `<div class="cards-grid">${state.subjects.map(sub => {
+  $('#view').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span class="panel-title">SCHOOL SUBJECTS &amp; TOPIC PLANS</span>
+    <button class="small-btn cyan" id="add-sub-btn">+ ADD SUBJECT</button>
+  </div>
+  <div class="cards-grid">${state.subjects.map(sub => {
     const tops = state.topics.filter(t => t.subjectId === sub.id);
     const avgConf = (tops.reduce((a,t) => a + t.confidence, 0) / Math.max(1, tops.length)).toFixed(1);
     return `<section class="panel" style="border-color:${sub.color}"><div class="dots"><span></span><span></span><span></span></div>
-      <div class="panel-head"><span class="panel-title" style="color:${sub.color}">${esc(sub.name)}</span><span class="panel-sub">Avg conf: ${avgConf}/5</span></div>
+      <div class="panel-head"><span class="panel-title" style="color:${sub.color}">${esc(sub.name)}</span><button class="small-btn" data-add-top="${sub.id}">+ TOPIC</button></div>
+      <div class="panel-sub">Avg conf: ${avgConf}/5 · ${tops.length} topics</div>
       <div style="display:flex;flex-direction:column;gap:6px">${tops.map(t => {
         const idle = Math.round((new Date(today) - new Date(t.lastStudied)) / 86400000);
         return `<div class="item-row" data-topic="${t.id}" style="cursor:pointer">
-          <span>${esc(t.name)} ${idle >= 7 ? '<span class="tag neg">NEGLECTED</span>' : ''}</span>
+          <div>
+            <div>${esc(t.name)} ${idle >= 7 ? '<span class="tag neg">NEGLECTED</span>' : ''}</div>
+            ${t.deadline ? `<div class="panel-sub">Plan: ${t.plannedDate || '—'} (${t.plannedMin || 30}m) · Due: ${t.deadline}</div>` : ''}
+          </div>
           <span class="tag">${t.confidence}/5</span>
         </div>`;
       }).join('')}</div>
     </section>`;
   }).join('')}</div>`;
 
+  $('#add-sub-btn').onclick = () => {
+    const name = prompt('Subject name:');
+    if (!name) return;
+    state.subjects.push({ id:'sub'+Date.now(), name:name.trim(), color:'#ff8a2a', archived:false });
+    save(); renderSubjects();
+  };
+
+  $$('[data-add-top]').forEach(b => b.onclick = () => {
+    const subId = b.dataset.addTop;
+    $('#td-title').textContent = 'ADD TOPIC & STUDY PLAN';
+    $('#td-body').innerHTML = `<form id="add-top-form">
+      <div class="form-row"><label>TOPIC NAME</label><input name="name" required></div>
+      <div class="form-row"><label>PLANNED STUDY DATE</label><input type="date" name="plannedDate" value="${today}"></div>
+      <div class="form-row"><label>PLANNED TIME (MIN)</label><input type="number" name="plannedMin" value="45" min="5"></div>
+      <div class="form-row"><label>FINISH DEADLINE</label><input type="date" name="deadline" value="${offsetDate(today, 7)}"></div>
+      <button type="submit" class="small-btn cyan">SAVE TOPIC</button>
+    </form>`;
+    $('#add-top-form').onsubmit = e => {
+      e.preventDefault();
+      const f = e.target;
+      state.topics.push({ id:'t'+Date.now(), subjectId:subId, name:f.name.value, status:'NOT STARTED', confidence:1, notes:'', plannedDate:f.plannedDate.value, plannedMin:+f.plannedMin.value, deadline:f.deadline.value, lastStudied:today });
+      save(); $('#topic-drawer').close(); renderSubjects();
+    };
+    $('#topic-drawer').showModal();
+  });
+
   $$('[data-topic]').forEach(el => el.onclick = () => {
     const t = state.topics.find(x => x.id === el.dataset.topic);
     $('#td-title').textContent = t.name.toUpperCase();
     $('#td-body').innerHTML = `<div class="form-row"><label>STATUS</label><select id="td-stat">${['NOT STARTED','LEARNING','REVISING','CONFIDENT'].map(s=>`<option ${t.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
     <div class="form-row"><label>CONFIDENCE (1-5)</label><input id="td-conf" type="number" min="1" max="5" value="${t.confidence}"></div>
-    <div class="form-row"><label>NOTES</label><textarea id="td-notes" rows="4">${esc(t.notes)}</textarea></div>`;
+    <div class="form-row"><label>PLANNED DATE</label><input id="td-pdate" type="date" value="${t.plannedDate || ''}"></div>
+    <div class="form-row"><label>FINISH DEADLINE</label><input id="td-dead" type="date" value="${t.deadline || ''}"></div>
+    <div class="form-row"><label>NOTES</label><textarea id="td-notes" rows="4">${esc(t.notes)}</textarea></div>
+    <button class="small-btn" id="td-del">DELETE TOPIC</button>`;
     $('#td-stat').onchange = e => { t.status = e.target.value; save(); };
     $('#td-conf').onchange = e => { t.confidence = +e.target.value; save(); };
+    $('#td-pdate').onchange = e => { t.plannedDate = e.target.value; save(); };
+    $('#td-dead').onchange = e => { t.deadline = e.target.value; save(); };
     $('#td-notes').oninput = e => { t.notes = e.target.value; save(); };
+    $('#td-del').onclick = () => { state.topics = state.topics.filter(x => x.id !== t.id); save(); $('#topic-drawer').close(); renderSubjects(); };
     $('#topic-drawer').showModal();
   });
 }
@@ -353,19 +398,98 @@ function renderReview() {
   });
 }
 
+function examCountdown(ex) {
+  const target = new Date(`${ex.date}T${ex.time || '09:00'}:00`).getTime();
+  const diff = Math.max(0, target - Date.now());
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  return `${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+}
+
 function renderExams() {
-  const today = isoDate();
-  $('#view').innerHTML = `<div class="cards-grid">${state.exams.map(ex => {
+  $('#view').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span class="panel-title">SCHOOL EXAMS &amp; COUNTDOWNS</span>
+    <button class="small-btn cyan" id="add-exam-btn">+ ADD EXAM</button>
+  </div>
+  <div class="cards-grid">${state.exams.map(ex => {
     const sub = state.subjects.find(s => s.id === ex.subjectId);
-    const daysLeft = Math.round((new Date(ex.date) - new Date(today)) / 86400000);
     const tops = state.topics.filter(t => t.subjectId === ex.subjectId);
-    const readiness = Math.round((tops.reduce((a,t)=>a+t.confidence,0) / (tops.length * 5)) * 100);
+    const readiness = tops.length ? Math.round((tops.reduce((a,t)=>a+t.confidence,0) / (tops.length * 5)) * 100) : 0;
     return `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
-      <div class="panel-head"><span class="panel-title">${esc(sub?.name || 'Exam')}</span><span class="tag">${daysLeft}d left</span></div>
-      <div class="big-digits tabular">${readiness}% <span class="panel-sub">readiness</span></div>
-      <div class="panel-sub">${ex.date} ${ex.time} · ${esc(ex.location)}</div>
+      <div class="panel-head"><span class="panel-title">${esc(sub?.name || ex.title || 'Exam')}</span><button class="small-btn" data-del-ex="${ex.id}">DEL</button></div>
+      <div class="big-digits tabular ex-cd" data-ex-id="${ex.id}" style="font-size:20px;color:var(--cyan)">${examCountdown(ex)}</div>
+      <div class="panel-sub">Date: ${ex.date} · Time: ${ex.time || '09:00'}</div>
+      <div class="panel-sub">Venue: <strong>${esc(ex.location || 'TBA')}</strong> · Readiness: ${readiness}%</div>
     </section>`;
   }).join('')}</div>`;
+
+  $('#add-exam-btn').onclick = () => {
+    $('#td-title').textContent = 'ADD EXAM';
+    $('#td-body').innerHTML = `<form id="add-ex-form">
+      <div class="form-row"><label>SUBJECT</label><select name="subjectId">${state.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+      <div class="form-row"><label>DATE</label><input type="date" name="date" value="${offsetDate(isoDate(), 14)}" required></div>
+      <div class="form-row"><label>TIME</label><input type="time" name="time" value="09:00" required></div>
+      <div class="form-row"><label>VENUE / LOCATION</label><input name="location" placeholder="e.g. Hall B, Room 204" required></div>
+      <button type="submit" class="small-btn cyan">SAVE EXAM</button>
+    </form>`;
+    $('#add-ex-form').onsubmit = e => {
+      e.preventDefault();
+      const f = e.target;
+      state.exams.push({ id:'ex'+Date.now(), subjectId:f.subjectId.value, date:f.date.value, time:f.time.value, location:f.location.value, plan:[] });
+      save(); $('#topic-drawer').close(); renderExams();
+    };
+    $('#topic-drawer').showModal();
+  };
+  $$('[data-del-ex]').forEach(b => b.onclick = () => { state.exams = state.exams.filter(x => x.id !== b.dataset.delEx); save(); renderExams(); });
+}
+
+function renderReading() {
+  const today = isoDate();
+  const books = state.books || [];
+  $('#view').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span class="panel-title">BOOKS &amp; NOVELS READING LIST</span>
+    <button class="small-btn cyan" id="add-book-btn">+ ADD BOOK / NOVEL</button>
+  </div>
+  <div class="cards-grid">${books.map(b => {
+    const daysLeft = b.deadline ? Math.round((new Date(b.deadline) - new Date(today)) / 86400000) : null;
+    return `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">${esc(b.title)}</span><span class="tag">${esc(b.status)}</span></div>
+      <div class="panel-sub">Author: ${esc(b.author || '—')} ${daysLeft !== null ? `· Deadline: ${b.deadline} (${daysLeft}d)` : ''}</div>
+      <p style="font-size:13px;color:var(--text)">${esc(b.keyPoints || 'No key points yet.')}</p>
+      <div style="display:flex;gap:6px;margin-top:auto">
+        <button class="small-btn cyan" data-edit-book="${b.id}">EDIT</button>
+        <button class="small-btn" data-del-book="${b.id}">DEL</button>
+      </div>
+    </section>`;
+  }).join('') || '<p class="panel-sub">No books added yet.</p>'}</div>`;
+
+  $('#add-book-btn').onclick = () => openBookModal();
+  $$('[data-edit-book]').forEach(b => b.onclick = () => openBookModal(b.dataset.editBook));
+  $$('[data-del-book]').forEach(b => b.onclick = () => { state.books = state.books.filter(x => x.id !== b.dataset.delBook); save(); renderReading(); });
+}
+
+function openBookModal(id = null) {
+  const b = id ? (state.books || []).find(x => x.id === id) : null;
+  $('#td-title').textContent = b ? 'EDIT BOOK / NOVEL' : 'ADD BOOK / NOVEL';
+  $('#td-body').innerHTML = `<form id="book-form">
+    <div class="form-row"><label>TITLE</label><input name="title" value="${esc(b?.title || '')}" required></div>
+    <div class="form-row"><label>AUTHOR</label><input name="author" value="${esc(b?.author || '')}"></div>
+    <div class="form-row"><label>FINISH DEADLINE</label><input type="date" name="deadline" value="${esc(b?.deadline || offsetDate(isoDate(), 14))}"></div>
+    <div class="form-row"><label>STATUS</label><select name="status"><option ${b?.status==='Reading'?'selected':''}>Reading</option><option ${b?.status==='Finished'?'selected':''}>Finished</option></select></div>
+    <div class="form-row"><label>KEY POINTS / NOTES</label><textarea name="keyPoints" rows="4">${esc(b?.keyPoints || '')}</textarea></div>
+    <button type="submit" class="small-btn cyan">SAVE BOOK</button>
+  </form>`;
+  $('#book-form').onsubmit = e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!state.books) state.books = [];
+    const obj = { id: b?.id || 'b'+Date.now(), title:f.title.value, author:f.author.value, deadline:f.deadline.value, status:f.status.value, keyPoints:f.keyPoints.value };
+    if (b) Object.assign(b, obj); else state.books.push(obj);
+    save(); $('#topic-drawer').close(); renderReading();
+  };
+  $('#topic-drawer').showModal();
 }
 
 $('#tabs').onclick = e => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); };
@@ -384,6 +508,7 @@ function render() {
   else if (currentTab === 'subjects') renderSubjects();
   else if (currentTab === 'review') renderReview();
   else if (currentTab === 'exams') renderExams();
+  else if (currentTab === 'reading') renderReading();
 }
 
 setInterval(() => {
@@ -391,6 +516,12 @@ setInterval(() => {
     const tm = state.timer;
     const el = tm.accumulatedMs + (Date.now() - tm.startedAt);
     $('#tm-disp').textContent = fmtMs(tm.mode === 'pomodoro' ? Math.max(0, tm.durationMs - el) : el);
+  }
+  if (currentTab === 'exams') {
+    $$('.ex-cd').forEach(el => {
+      const ex = state.exams.find(x => x.id === el.dataset.exId);
+      if (ex) el.textContent = examCountdown(ex);
+    });
   }
 }, 250);
 
