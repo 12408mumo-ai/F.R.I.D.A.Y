@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>F.R.I.D.A.Y. // CALENDAR &amp; TIME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02060a;
+  --panel:rgba(6,15,25,0.88);
+  --panel-alt:rgba(10,22,36,0.78);
+  --orange:#ff8a2a;
+  --orange-dim:rgba(255,138,42,0.25);
+  --cyan:#4fd8f0;
+  --cyan-dim:rgba(79,216,240,0.22);
+  --text:#e8f4f9;
+  --muted:#9bb8c4;
+  --border:rgba(255,138,42,0.45);
+  --font-title:'Orbitron',sans-serif;
+  --font-ui:'Rajdhani',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:radial-gradient(circle at 50% 35%,#0a1929 0%,#02060a 72%);color:var(--text);font-family:var(--font-ui);font-size:15px;line-height:1.35}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.tabular{font-variant-numeric:tabular-nums}
+
+.app{display:flex;flex-direction:column;min-height:100vh;padding:12px 16px;gap:12px;max-width:1680px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 0 18px rgba(255,138,42,0.14);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--font-title);font-size:15px;letter-spacing:1.5px;color:var(--orange);text-shadow:0 0 10px rgba(255,138,42,0.35)}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.hud-btn{padding:6px 11px;border:1px solid var(--cyan);border-radius:6px;color:var(--cyan);font-family:var(--font-title);font-size:11px;letter-spacing:0.8px;text-decoration:none;white-space:nowrap}
+.hud-btn:hover{background:var(--cyan-dim)}
+.small-btn{padding:5px 9px;border:1px solid var(--orange);border-radius:5px;font-family:var(--font-mono);font-size:11px;color:var(--orange);white-space:nowrap}
+.small-btn:hover{background:var(--orange-dim)}
+.small-btn.cyan{border-color:var(--cyan);color:var(--cyan)}
+.small-btn.cyan:hover{background:var(--cyan-dim)}
+.small-btn.active{background:var(--orange);color:#02060a;font-weight:700}
+
+.main-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;flex:1;align-items:stretch}
+.right-col{display:flex;flex-direction:column;gap:12px}
+.timers-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+
+.panel{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 0 16px rgba(255,138,42,0.08);display:flex;flex-direction:column;gap:10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:34px;flex-wrap:wrap}
+.panel-title{font-family:var(--font-title);font-size:12px;letter-spacing:1.1px;color:var(--orange)}
+.panel-sub{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.dots{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.dots span{width:6px;height:6px;background:var(--orange);border-radius:1px;opacity:0.85;box-shadow:0 0 6px var(--orange)}
+.dots span:nth-child(2){opacity:0.5}
+.dots span:nth-child(3){opacity:0.25}
+
+/* Calendar */
+.cal-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cal-grid{display:grid;gap:4px;user-select:none}
+.cal-hdr{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;padding:4px 0}
+.cal-day{min-height:66px;padding:5px;background:var(--panel-alt);border:1px solid rgba(255,138,42,0.18);border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left;transition:border-color .15s}
+.cal-day:hover,.cal-day:focus-visible{border-color:var(--cyan)}
+.cal-day.dim{opacity:0.38}
+.cal-day.today{border-color:var(--orange);box-shadow:inset 0 0 10px rgba(255,138,42,0.22)}
+.cal-day.selected{outline:2px solid var(--cyan)}
+.cal-num{font-family:var(--font-mono);font-size:12px;font-weight:700}
+.cal-dots{display:flex;gap:3px;flex-wrap:wrap}
+.cdot{width:7px;height:7px;border-radius:50%}
+.cdot.ro{border-radius:1px;border:1px solid var(--cyan);background:transparent}
+.wk-num{font-family:var(--font-mono);font-size:10px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+
+/* Clock & Timers */
+.big-digits{font-family:var(--font-title);font-size:32px;letter-spacing:1.5px;color:var(--text)}
+.clock-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.world-item{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:var(--panel-alt);border:1px solid rgba(79,216,240,0.2);border-radius:6px;font-family:var(--font-mono);font-size:11px}
+
+.timer-ring{position:relative;width:136px;height:136px;margin:0 auto}
+.timer-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-title);font-size:20px}
+
+.lap-list{max-height:110px;overflow:auto;display:flex;flex-direction:column;gap:4px;font-family:var(--font-mono);font-size:11px}
+.lap-row{display:flex;justify-content:space-between;padding:3px 6px;background:var(--panel-alt);border-radius:4px}
+
+.banner{padding:10px 14px;background:rgba(255,138,42,0.2);border:1px solid var(--orange);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Floating Mini-Widget */
+.mini-widget{position:fixed;bottom:16px;right:16px;width:230px;background:rgba(4,12,20,0.95);border:1px solid var(--orange);border-radius:10px;padding:8px 10px;box-shadow:0 0 20px rgba(255,138,42,0.3);z-index:999;cursor:grab;display:none;flex-direction:column;gap:6px}
+.mini-widget.show{display:flex}
+
+dialog{margin:auto;background:#06111c;color:var(--text);border:1px solid var(--orange);border-radius:12px;padding:18px;max-width:480px;width:92vw;max-height:90vh;overflow:auto;box-shadow:0 0 30px rgba(0,0,0,0.85)}
+dialog::backdrop{background:rgba(2,6,10,0.8)}
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.form-row label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.form-row input,.form-row select,.form-row textarea{padding:7px 9px;background:#02060a;border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;color:var(--text)}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+
+#tooltip{position:fixed;z-index:9999;pointer-events:none;background:#040c14;border:1px solid var(--cyan);color:var(--text);padding:6px 9px;border-radius:6px;font-family:var(--font-mono);font-size:11px;max-width:240px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+@media (max-width:900px){
+  .main-grid,.timers-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>CALENDAR // TIME</h1>
+      <nav class="nav-links">
+        <a class="hud-btn" href="index.html">HUD</a>
+        <a class="hud-btn" href="analytics.html">ANALYTICS</a>
+        <a class="hud-btn" href="memory.html">MEMORY</a>
+      </nav>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="small-btn cyan" id="popout-btn">POP OUT</button>
+      <button class="small-btn" id="sound-btn">SOUND: ON</button>
+      <a class="hud-btn" href="index.html">BACK TO HUD</a>
+    </div>
+  </header>
+
+  <div id="pip-note" class="panel-sub" style="display:none;padding:4px 8px"></div>
+  <div id="timeup-banner" class="banner" style="display:none" role="alert">
+    <strong class="mono">TIME UP!</strong>
+    <div style="display:flex;gap:6px">
+      <button class="small-btn cyan" id="snooze-btn">SNOOZE 5 MIN</button>
+      <button class="small-btn" id="restart-timer-btn">RESTART</button>
+      <button class="small-btn" id="done-timer-btn">DONE</button>
+    </div>
+  </div>
+  <div id="habit-log-banner" class="banner" style="display:none;border-color:var(--cyan);background:rgba(79,216,240,0.12)"></div>
+  <div id="aria-live" class="sr-only" aria-live="polite" style="position:absolute;left:-9999px"></div>
+
+  <div class="main-grid">
+    <!-- 01 // CALENDAR -->
+    <section class="panel">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head">
+        <span class="panel-title">01 // CALENDAR</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="small-btn" id="prev-mo" aria-label="Previous month">&lt;</button>
+          <select id="mo-sel" class="small-btn" aria-label="Month"></select>
+          <select id="yr-sel" class="small-btn" aria-label="Year"></select>
+          <button class="small-btn" id="next-mo" aria-label="Next month">&gt;</button>
+          <button class="small-btn cyan" id="today-btn">TODAY</button>
+        </div>
+      </div>
+      <div class="cal-controls">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="small-btn" id="wkstart-btn">START: MON</button>
+          <button class="small-btn" id="wknum-btn">WK #: OFF</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px" class="mono">
+          <label><input type="checkbox" id="show-rem" checked> Reminders</label>
+          <label><input type="checkbox" id="show-bday" checked> Birthdays</label>
+          <label><input type="checkbox" id="show-goal" checked> Goals</label>
+        </div>
+      </div>
+      <div id="cal-grid" class="cal-grid" role="grid" aria-label="Monthly calendar"></div>
+      <div>
+        <div class="panel-title" style="margin-bottom:6px">UPCOMING (NEXT 7 DAYS)</div>
+        <div id="upcoming-list" class="mono" style="font-size:12px;display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+      <!-- 02 // CLOCK -->
+      <section class="panel">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="panel-head">
+          <span class="panel-title">02 // CLOCK</span>
+          <div style="display:flex;gap:6px">
+            <button class="small-btn" id="h12-btn">24H</button>
+            <button class="small-btn cyan" id="analog-btn">ANALOG</button>
+          </div>
+        </div>
+        <div class="clock-row">
+          <div>
+            <div id="clock-time" class="big-digits tabular">00:00:00</div>
+            <div id="clock-date" class="panel-sub"></div>
+          </div>
+          <svg id="analog-svg" width="86" height="86" viewBox="0 0 100 100" style="display:none" aria-label="Analog clock">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#ff8a2a" stroke-width="2"/>
+            <line id="hand-hr" x1="50" y1="50" x2="50" y2="26" stroke="#e8f4f9" stroke-width="3" stroke-linecap="round"/>
+            <line id="hand-min" x1="50" y1="50" x2="50" y2="16" stroke="#4fd8f0" stroke-width="2" stroke-linecap="round"/>
+            <line id="hand-sec" x1="50" y1="50" x2="50" y2="12" stroke="#ff8a2a" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <select id="tz-sel" class="small-btn" style="max-width:190px" aria-label="Time zone"></select>
+          <button class="small-btn" id="add-wc-btn">+ WORLD CLOCK</button>
+        </div>
+        <div id="world-clocks" style="display:flex;flex-direction:column;gap:4px"></div>
+      </section>
+
+      <div class="timers-row">
+        <!-- 03 // STOPWATCH -->
+        <section class="panel">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="panel-head"><span class="panel-title">03 // STOPWATCH</span></div>
+          <div id="sw-display" class="big-digits tabular" style="font-size:26px;text-align:center">00:00.00</div>
+          <div style="display:flex;gap:6px;justify-content:center">
+            <button class="small-btn cyan" id="sw-start">START</button>
+            <button class="small-btn" id="sw-lap">LAP</button>
+            <button class="small-btn" id="sw-reset">RESET</button>
+          </div>
+          <div style="display:flex;gap:4px">
+            <input id="sw-label" class="small-btn" style="flex:1;color:var(--text)" placeholder="Label...">
+            <select id="sw-habit" class="small-btn" aria-label="Stopwatch habit"><option value="">None</option><option value="study">Study</option><option value="deepwork">Deep Work</option><option value="workout">Workout</option></select>
+          </div>
+          <div id="sw-laps" class="lap-list"></div>
+        </section>
+
+        <!-- 04 // TIMER -->
+        <section class="panel">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="panel-head">
+            <span class="panel-title">04 // TIMER</span>
+            <button class="small-btn" id="pomo-btn">POMODORO: OFF</button>
+          </div>
+          <div class="timer-ring">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/><circle id="tm-arc" cx="60" cy="60" r="52" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-dasharray="326.7" stroke-dashoffset="0" stroke-linecap="round"/></svg>
+            <div class="timer-ring-text tabular"><span id="tm-display">25:00</span><span id="tm-phase" class="panel-sub"></span></div>
+          </div>
+          <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">
+            <button class="small-btn" data-preset="5">5m</button>
+            <button class="small-btn" data-preset="15">15m</button>
+            <button class="small-btn" data-preset="25">25m</button>
+            <button class="small-btn" data-preset="45">45m</button>
+            <button class="small-btn" data-preset="60">60m</button>
+          </div>
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+            <button class="small-btn cyan" id="tm-start">START</button>
+            <button class="small-btn" id="tm-minus">-1m</button>
+            <button class="small-btn" id="tm-plus">+1m</button>
+            <button class="small-btn" id="tm-reset">RESET</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="mini-widget" class="mini-widget" role="region" aria-label="Floating timer">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <span id="mw-label" class="panel-sub">TIMER</span>
+    <div style="display:flex;gap:4px">
+      <button class="small-btn" id="mw-collapse" title="Collapse">_</button>
+      <button class="small-btn" id="mw-close" title="Hide">×</button>
+    </div>
+  </div>
+  <div id="mw-body" style="display:flex;justify-content:space-between;align-items:center">
+    <strong id="mw-time" class="mono tabular" style="font-size:16px">00:00</strong>
+    <button class="small-btn cyan" id="mw-toggle">PAUSE</button>
+  </div>
+</div>
+
+<div id="tooltip" hidden></div>
+
+<dialog id="day-drawer" aria-labelledby="drawer-title">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h2 id="drawer-title" class="panel-title">EVENTS</h2>
+    <button class="small-btn" id="close-drawer">CLOSE</button>
+  </div>
+  <div id="drawer-events" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
+  <form id="event-form">
+    <div class="panel-title" style="margin-bottom:6px">+ ADD EVENT</div>
+    <div class="form-row"><label>TITLE</label><input name="title" required></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="form-row"><label>START</label><input type="time" name="start"></div>
+      <div class="form-row"><label>END</label><input type="time" name="end"></div>
+      <div class="form-row"><label>COLOUR</label><select name="color"><option value="#ff8a2a">Orange</option><option value="#4fd8f0">Cyan</option><option value="#7cff8a">Green</option><option value="#ff5c8a">Pink</option></select></div>
+      <div class="form-row"><label>REPEAT</label><select name="repeat"><option value="none">None</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div>
+    </div>
+    <div class="form-row"><label>NOTES</label><textarea name="notes" rows="2"></textarea></div>
+    <div class="btn-row"><button type="submit" class="small-btn cyan">SAVE EVENT</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function isoDate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function offsetDate(s, n) {
+  const [y,m,d] = s.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + n);
+  return isoDate(dt);
+}
+
+// Storage
+const EV_KEY = 'friday-cal-events-v1', TM_KEY = 'friday-timer-v1', SET_KEY = 'friday-cal-settings-v1';
+let events = [], settings = { weekStart: 1, hour12: false, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, worldClocks: [{ city: 'London', offset: 0 }, { city: 'New York', offset: -5 }], showWeekNumbers: false, soundOn: true, analog: false };
+let timerState = { mode: 'timer', running: false, startedAt: null, accumulatedMs: 0, durationMs: 25 * 60000, label: 'Focus', habit: 'study', laps: [], pomodoro: { on: false, phase: 'work', round: 1 } };
+let swState = { running: false, startedAt: null, accumulatedMs: 0, laps: [], label: '', habit: '' };
+
+try {
+  const e = localStorage.getItem(EV_KEY); if (e) events = JSON.parse(e);
+  const s = localStorage.getItem(SET_KEY); if (s) settings = { ...settings, ...JSON.parse(s) };
+  const t = localStorage.getItem(TM_KEY); if (t) { const p = JSON.parse(t); if (p.timerState) timerState = p.timerState; if (p.swState) swState = p.swState; }
+} catch (_) {}
+
+function saveAll() {
+  try {
+    localStorage.setItem(EV_KEY, JSON.stringify(events));
+    localStorage.setItem(SET_KEY, JSON.stringify(settings));
+    localStorage.setItem(TM_KEY, JSON.stringify({ timerState, swState }));
+  } catch (_) {}
+}
+
+// Calendar State
+let viewYear = new Date().getFullYear(), viewMonth = new Date().getMonth(), selectedDay = isoDate();
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+$('#mo-sel').innerHTML = months.map((m,i) => `<option value="${i}">${m}</option>`).join('');
+for (let y = viewYear - 5; y <= viewYear + 5; y++) $('#yr-sel').innerHTML += `<option value="${y}">${y}</option>`;
+
+function getReadOnlyItems(dateStr) {
+  const out = [];
+  try {
+    if ($('#show-bday').checked) {
+      const mem = JSON.parse(localStorage.getItem('friday-memory-v1') || 'null');
+      (mem?.people || []).forEach(p => { if (p.birthday && p.birthday.slice(5) === dateStr.slice(5)) out.push({ title: `🎂 ${p.name}`, type: 'bday' }); });
+    }
+    if ($('#show-rem').checked) {
+      const hud = JSON.parse(localStorage.getItem('friday-hud-v1') || 'null');
+      (hud?.rem || []).forEach(r => { if (r.at && isoDate(new Date(r.at)) === dateStr) out.push({ title: `⏰ ${r.t}`, type: 'rem' }); });
+    }
+    if ($('#show-goal').checked) {
+      const an = JSON.parse(localStorage.getItem('friday-analytics-v2') || 'null');
+      (an?.goals || []).forEach(g => { if (g.deadline === dateStr) out.push({ title: `🎯 ${g.name}`, type: 'goal' }); });
+    }
+  } catch (_) {}
+  return out;
+}
+
+function eventsForDay(dateStr) {
+  return events.filter(ev => {
+    if (ev.date === dateStr) return true;
+    if (!ev.repeat || ev.repeat === 'none' || dateStr < ev.date) return false;
+    if (ev.repeat === 'daily') return true;
+    if (ev.repeat === 'weekly') return new Date(ev.date).getDay() === new Date(dateStr).getDay();
+    if (ev.repeat === 'monthly') return ev.date.slice(8) === dateStr.slice(8);
+    if (ev.repeat === 'yearly') return ev.date.slice(5) === dateStr.slice(5);
+    return false;
+  });
+}
+
+function renderCalendar() {
+  $('#mo-sel').value = viewMonth;
+  $('#yr-sel').value = viewYear;
+  $('#wkstart-btn').textContent = `START: ${settings.weekStart === 1 ? 'MON' : 'SUN'}`;
+  $('#wknum-btn').textContent = `WK #: ${settings.showWeekNumbers ? 'ON' : 'OFF'}`;
+
+  const first = new Date(viewYear, viewMonth, 1);
+  const startDow = (first.getDay() - settings.weekStart + 7) % 7;
+  const startDate = new Date(viewYear, viewMonth, 1 - startDow);
+  const today = isoDate();
+  const hdrs = settings.weekStart === 1 ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  const grid = $('#cal-grid');
+  grid.style.gridTemplateColumns = settings.showWeekNumbers ? '30px repeat(7, 1fr)' : 'repeat(7, 1fr)';
+  let html = (settings.showWeekNumbers ? '<div class="cal-hdr">Wk</div>' : '') + hdrs.map(h => `<div class="cal-hdr">${h}</div>`).join('');
+
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(startDate); d.setDate(startDate.getDate() + i);
+    const ds = isoDate(d);
+    if (settings.showWeekNumbers && i % 7 === 0) {
+      const jan1 = new Date(d.getFullYear(), 0, 1);
+      const wk = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+      html += `<div class="wk-num">${wk}</div>`;
+    }
+    const evs = eventsForDay(ds), ros = getReadOnlyItems(ds);
+    const dots = evs.slice(0,3).map(e => `<span class="cdot" style="background:${e.color}"></span>`).join('') +
+                 ros.slice(0,2).map(() => `<span class="cdot ro"></span>`).join('');
+    const tip = [...evs.map(e => e.title), ...ros.map(r => r.title)].join(', ');
+    html += `<button class="cal-day ${d.getMonth()!==viewMonth?'dim':''} ${ds===today?'today':''} ${ds===selectedDay?'selected':''}" data-day="${ds}" ${tip ? `data-tip="${esc(tip)}"` : ''}>
+      <span class="cal-num">${d.getDate()}</span>
+      <div class="cal-dots">${dots}</div>
+    </button>`;
+  }
+  grid.innerHTML = html;
+
+  // Upcoming 7 days
+  const up = [];
+  for (let i = 0; i < 7; i++) {
+    const ds = offsetDate(today, i);
+    eventsForDay(ds).forEach(e => up.push({ ds, title: e.title, color: e.color }));
+  }
+  $('#upcoming-list').innerHTML = up.slice(0,5).map(u => `<div><span style="color:${u.color}">●</span> ${u.ds} — ${esc(u.title)}</div>`).join('') || '<span class="panel-sub">No upcoming events in the next 7 days.</span>';
+}
+
+function openDayDrawer(ds) {
+  selectedDay = ds;
+  renderCalendar();
+  $('#drawer-title').textContent = `EVENTS // ${ds}`;
+  const evs = eventsForDay(ds);
+  $('#drawer-events').innerHTML = evs.map(e => `<div class="world-item">
+    <span><strong style="color:${e.color}">●</strong> ${esc(e.title)} ${e.start ? `(${e.start})` : ''}</span>
+    <button class="small-btn" data-del-ev="${e.id}">DEL</button>
+  </div>`).join('') || '<span class="panel-sub">No events on this day.</span>';
+  $$('[data-del-ev]').forEach(b => b.onclick = () => {
+    events = events.filter(x => x.id !== b.dataset.delEv);
+    saveAll(); openDayDrawer(ds); renderCalendar();
+  });
+  $('#day-drawer').showModal();
+}
+
+$('#close-drawer').onclick = () => $('#day-drawer').close();
+$('#event-form').onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  events.push({ id: 'ev' + Date.now(), date: selectedDay, title: f.get('title'), start: f.get('start'), end: f.get('end'), color: f.get('color'), repeat: f.get('repeat'), notes: f.get('notes') });
+  saveAll(); e.target.reset(); openDayDrawer(selectedDay); renderCalendar();
+};
+
+// Clock
+const tzList = [Intl.DateTimeFormat().resolvedOptions().timeZone, 'UTC', 'Europe/London', 'Europe/Bucharest', 'America/New_York', 'Asia/Tokyo'];
+$('#tz-sel').innerHTML = [...new Set(tzList)].map(tz => `<option value="${tz}" ${tz===settings.timeZone?'selected':''}>${tz}</option>`).join('');
+
+function updateClock() {
+  const now = new Date();
+  $('#clock-time').textContent = now.toLocaleTimeString('en-US', { timeZone: settings.timeZone, hour12: settings.hour12, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  $('#clock-date').textContent = now.toLocaleDateString('en-US', { timeZone: settings.timeZone, weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+  if (settings.analog) {
+    const s = now.getSeconds(), m = now.getMinutes(), h = now.getHours() % 12;
+    $('#hand-sec').setAttribute('transform', `rotate(${s * 6} 50 50)`);
+    $('#hand-min').setAttribute('transform', `rotate(${m * 6 + s * 0.1} 50 50)`);
+    $('#hand-hr').setAttribute('transform', `rotate(${h * 30 + m * 0.5} 50 50)`);
+  }
+  $('#world-clocks').innerHTML = settings.worldClocks.map((wc, i) => {
+    const d = new Date(Date.now() + wc.offset * 3600000);
+    return `<div class="world-item"><span>${esc(wc.city)} (UTC${wc.offset>=0?'+':''}${wc.offset})</span><span>${d.toISOString().slice(11,16)} <button data-rm-wc="${i}" style="color:var(--orange);margin-left:6px">×</button></span></div>`;
+  }).join('');
+  $$('[data-rm-wc]').forEach(b => b.onclick = () => { settings.worldClocks.splice(+b.dataset.rmWc, 1); saveAll(); updateClock(); });
+}
+
+// Stopwatch & Timer (Timestamp-based)
+function swElapsed() { return swState.accumulatedMs + (swState.running ? Date.now() - swState.startedAt : 0); }
+function tmRemaining() {
+  const el = timerState.accumulatedMs + (timerState.running ? Date.now() - timerState.startedAt : 0);
+  return Math.max(0, timerState.durationMs - el);
+}
+
+function fmtMs(ms, showCs = false) {
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600), m = Math.floor((totalSec % 3600) / 60), s = totalSec % 60;
+  const cs = Math.floor((ms % 1000) / 10);
+  if (h > 0) return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}${showCs ? '.' + String(cs).padStart(2,'0') : ''}`;
+}
+
+function beep() {
+  if (!settings.soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = 660;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.6);
+  } catch (_) {}
+}
+
+function showHabitLogPrompt(minutes, habit) {
+  if (!habit || minutes < 1) return;
+  const b = $('#habit-log-banner');
+  b.style.display = 'flex';
+  b.innerHTML = `<span class="mono">Log ${minutes} min as ${habit.toUpperCase()}? Topic: <input id="log-topic" class="small-btn" style="color:var(--text)" placeholder="Optional"></span>
+  <div style="display:flex;gap:6px"><button class="small-btn cyan" id="do-log-habit">LOG</button><button class="small-btn" id="skip-log-habit">SKIP</button></div>`;
+  $('#do-log-habit').onclick = () => {
+    try {
+      const an = JSON.parse(localStorage.getItem('friday-analytics-v2') || '{"sessions":[]}');
+      an.sessions.push({ id: 's' + Date.now(), date: isoDate(), start: new Date().toTimeString().slice(0,5), minutes, habit, topic: $('#log-topic').value.trim() });
+      localStorage.setItem('friday-analytics-v2', JSON.stringify(an));
+    } catch (_) {}
+    b.style.display = 'none';
+  };
+  $('#skip-log-habit').onclick = () => { b.style.display = 'none'; };
+}
+
+function tickTimers() {
+  // Stopwatch
+  const swMs = swElapsed();
+  $('#sw-display').textContent = fmtMs(swMs, true);
+  $('#sw-start').textContent = swState.running ? 'PAUSE' : 'START';
+
+  // Timer
+  const rem = tmRemaining();
+  $('#tm-display').textContent = fmtMs(rem, false);
+  $('#tm-start').textContent = timerState.running ? 'PAUSE' : 'START';
+  $('#tm-phase').textContent = timerState.pomodoro.on ? `${timerState.pomodoro.phase.toUpperCase()} #${timerState.pomodoro.round}` : '';
+  const pct = rem / Math.max(1, timerState.durationMs);
+  $('#tm-arc').style.strokeDashoffset = 326.7 * (1 - pct);
+  $('#tm-arc').style.stroke = timerState.pomodoro.phase === 'break' ? '#4fd8f0' : '#ff8a2a';
+
+  if (timerState.running && rem === 0) {
+    timerState.running = false; timerState.accumulatedMs = timerState.durationMs;
+    saveAll(); beep();
+    $('#timeup-banner').style.display = 'flex';
+    $('#aria-live').textContent = 'Timer finished!';
+    if (Notification.permission === 'granted') new Notification('F.R.I.D.A.Y. Timer', { body: 'Time is up!' });
+    showHabitLogPrompt(Math.round(timerState.durationMs / 60000), timerState.habit);
+  }
+
+  // Tab title & Mini-widget
+  if (timerState.running) {
+    document.title = `${fmtMs(rem)} | ${timerState.label || 'Timer'}`;
+    $('#mini-widget').classList.add('show');
+    $('#mw-label').textContent = timerState.label || 'TIMER';
+    $('#mw-time').textContent = fmtMs(rem);
+    $('#mw-toggle').textContent = 'PAUSE';
+  } else if (swState.running) {
+    document.title = `${fmtMs(swMs)} | ${swState.label || 'Stopwatch'}`;
+    $('#mini-widget').classList.add('show');
+    $('#mw-label').textContent = swState.label || 'STOPWATCH';
+    $('#mw-time').textContent = fmtMs(swMs);
+    $('#mw-toggle').textContent = 'PAUSE';
+  } else {
+    document.title = 'F.R.I.D.A.Y. // CALENDAR & TIME';
+  }
+}
+
+// Controls
+$('#prev-mo').onclick = () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderCalendar(); };
+$('#next-mo').onclick = () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderCalendar(); };
+$('#mo-sel').onchange = e => { viewMonth = +e.target.value; renderCalendar(); };
+$('#yr-sel').onchange = e => { viewYear = +e.target.value; renderCalendar(); };
+$('#today-btn').onclick = () => { const n = new Date(); viewYear = n.getFullYear(); viewMonth = n.getMonth(); selectedDay = isoDate(n); renderCalendar(); };
+$('#wkstart-btn').onclick = () => { settings.weekStart = settings.weekStart === 1 ? 0 : 1; saveAll(); renderCalendar(); };
+$('#wknum-btn').onclick = () => { settings.showWeekNumbers = !settings.showWeekNumbers; saveAll(); renderCalendar(); };
+['#show-rem','#show-bday','#show-goal'].forEach(id => $(id).onchange = renderCalendar);
+
+$('#cal-grid').onclick = e => { const c = e.target.closest('[data-day]'); if (c) openDayDrawer(c.dataset.day); };
+$('#h12-btn').onclick = () => { settings.hour12 = !settings.hour12; $('#h12-btn').textContent = settings.hour12 ? '12H' : '24H'; saveAll(); updateClock(); };
+$('#analog-btn').onclick = () => { settings.analog = !settings.analog; $('#analog-svg').style.display = settings.analog ? 'block' : 'none'; saveAll(); updateClock(); };
+$('#tz-sel').onchange = e => { settings.timeZone = e.target.value; saveAll(); updateClock(); };
+$('#add-wc-btn').onclick = () => {
+  if (settings.worldClocks.length >= 3) return;
+  const city = prompt('City name:'); if (!city) return;
+  const offset = Number(prompt('UTC offset in hours (e.g. -5, 2):', '0'));
+  if (!Number.isNaN(offset)) { settings.worldClocks.push({ city, offset }); saveAll(); updateClock(); }
+};
+
+$('#sw-start').onclick = () => {
+  if (swState.running) { swState.accumulatedMs += Date.now() - swState.startedAt; swState.running = false; showHabitLogPrompt(Math.round(swState.accumulatedMs/60000), $('#sw-habit').value); }
+  else { swState.startedAt = Date.now(); swState.running = true; swState.label = $('#sw-label').value; swState.habit = $('#sw-habit').value; }
+  saveAll(); tickTimers();
+};
+$('#sw-lap').onclick = () => {
+  const ms = swElapsed();
+  swState.laps.unshift(fmtMs(ms, true));
+  $('#sw-laps').innerHTML = swState.laps.map((l,i) => `<div class="lap-row"><span>LAP ${swState.laps.length - i}</span><span>${l}</span></div>`).join('');
+  saveAll();
+};
+$('#sw-reset').onclick = () => { swState = { running: false, startedAt: null, accumulatedMs: 0, laps: [], label: '', habit: '' }; $('#sw-laps').innerHTML = ''; saveAll(); tickTimers(); };
+
+$$('[data-preset]').forEach(b => b.onclick = () => { timerState.durationMs = +b.dataset.preset * 60000; timerState.accumulatedMs = 0; timerState.running = false; saveAll(); tickTimers(); });
+$('#tm-start').onclick = () => {
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  if (timerState.running) { timerState.accumulatedMs += Date.now() - timerState.startedAt; timerState.running = false; }
+  else { timerState.startedAt = Date.now(); timerState.running = true; }
+  saveAll(); tickTimers();
+};
+$('#tm-minus').onclick = () => { timerState.durationMs = Math.max(60000, timerState.durationMs - 60000); saveAll(); tickTimers(); };
+$('#tm-plus').onclick = () => { timerState.durationMs += 60000; saveAll(); tickTimers(); };
+$('#tm-reset').onclick = () => { timerState.running = false; timerState.accumulatedMs = 0; $('#timeup-banner').style.display = 'none'; saveAll(); tickTimers(); };
+$('#pomo-btn').onclick = () => { timerState.pomodoro.on = !timerState.pomodoro.on; $('#pomo-btn').textContent = `POMODORO: ${timerState.pomodoro.on?'ON':'OFF'}`; if (timerState.pomodoro.on) { timerState.durationMs = 25*60000; timerState.accumulatedMs = 0; timerState.running = false; } saveAll(); tickTimers(); };
+
+$('#snooze-btn').onclick = () => { $('#timeup-banner').style.display = 'none'; timerState.durationMs = 5*60000; timerState.accumulatedMs = 0; timerState.startedAt = Date.now(); timerState.running = true; saveAll(); tickTimers(); };
+$('#restart-timer-btn').onclick = () => { $('#timeup-banner').style.display = 'none'; timerState.accumulatedMs = 0; timerState.startedAt = Date.now(); timerState.running = true; saveAll(); tickTimers(); };
+$('#done-timer-btn').onclick = () => { $('#timeup-banner').style.display = 'none'; };
+
+$('#sound-btn').onclick = () => { settings.soundOn = !settings.soundOn; $('#sound-btn').textContent = `SOUND: ${settings.soundOn?'ON':'OFF'}`; saveAll(); };
+$('#popout-btn').onclick = async () => {
+  if (!('documentPictureInPicture' in window)) {
+    $('#pip-note').style.display = 'block';
+    $('#pip-note').textContent = 'Pop-out needs Chrome or Edge on desktop. Using the in-page widget and tab title instead.';
+    return;
+  }
+  const pip = await window.documentPictureInPicture.requestWindow({ width: 300, height: 160 });
+  pip.document.body.innerHTML = `<div style="background:#02060a;color:#e8f4f9;font-family:monospace;padding:16px;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center"><div id="p-time" style="font-size:28px;color:#ff8a2a">00:00</div></div>`;
+  const iv = setInterval(() => {
+    if (pip.closed) { clearInterval(iv); return; }
+    pip.document.getElementById('p-time').textContent = timerState.running ? fmtMs(tmRemaining()) : fmtMs(swElapsed());
+  }, 250);
+};
+
+$('#mw-close').onclick = () => $('#mini-widget').classList.remove('show');
+$('#mw-collapse').onclick = () => { const b = $('#mw-body'); b.style.display = b.style.display === 'none' ? 'flex' : 'none'; };
+$('#mw-toggle').onclick = () => { if (timerState.running || timerState.accumulatedMs > 0) $('#tm-start').click(); else $('#sw-start').click(); };
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 't' || e.key === 'T') $('#today-btn').click();
+});
+
+renderCalendar();
+updateClock();
+tickTimers();
+setInterval(() => { updateClock(); tickTimers(); }, 250);
+})();
+</script>
+</body>
+</html>
