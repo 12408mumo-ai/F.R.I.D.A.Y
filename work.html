@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>F.R.I.D.A.Y. // WORK WORKSPACE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02060a;
+  --panel:rgba(6,15,25,0.88);
+  --panel-alt:rgba(10,22,36,0.78);
+  --orange:#ff8a2a;
+  --orange-dim:rgba(255,138,42,0.25);
+  --cyan:#4fd8f0;
+  --cyan-dim:rgba(79,216,240,0.22);
+  --text:#e8f4f9;
+  --muted:#9bb8c4;
+  --border:rgba(255,138,42,0.45);
+  --font-title:'Orbitron',sans-serif;
+  --font-ui:'Rajdhani',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:radial-gradient(circle at 50% 35%,#0a1929 0%,#02060a 72%);color:var(--text);font-family:var(--font-ui);font-size:15px;line-height:1.35}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.tabular{font-variant-numeric:tabular-nums}
+
+.app{display:flex;flex-direction:column;min-height:100vh;padding:12px 16px;gap:12px;max-width:1680px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 0 18px rgba(255,138,42,0.14);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--font-title);font-size:15px;letter-spacing:1.5px;color:var(--orange)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab-btn{padding:6px 11px;border-radius:6px;font-family:var(--font-title);font-size:11px;letter-spacing:0.8px;color:var(--muted);border:1px solid transparent;white-space:nowrap}
+.tab-btn.active{color:#02060a;background:var(--orange);font-weight:700}
+.hud-btn{padding:6px 11px;border:1px solid var(--cyan);border-radius:6px;color:var(--cyan);font-family:var(--font-title);font-size:11px;text-decoration:none;white-space:nowrap}
+.small-btn{padding:4px 8px;border:1px solid var(--orange);border-radius:5px;font-family:var(--font-mono);font-size:11px;color:var(--orange);white-space:nowrap}
+.small-btn.cyan{border-color:var(--cyan);color:var(--cyan)}
+.badge{padding:3px 8px;border-radius:12px;background:var(--orange-dim);color:var(--orange);font-family:var(--font-mono);font-size:11px}
+.quick-in{padding:5px 10px;background:rgba(2,6,10,0.85);border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;width:210px}
+
+.panel{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 0 16px rgba(255,138,42,0.08);display:flex;flex-direction:column;gap:8px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:34px;flex-wrap:wrap}
+.panel-title{font-family:var(--font-title);font-size:12px;letter-spacing:1.1px;color:var(--orange)}
+.panel-sub{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.dots{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.dots span{width:6px;height:6px;background:var(--orange);border-radius:1px;opacity:0.85}
+.dots span:nth-child(2){opacity:0.5}
+.dots span:nth-child(3){opacity:0.25}
+
+.today-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.board-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;background:var(--panel-alt);border:1px solid rgba(255,138,42,0.2);border-radius:8px;font-size:13px}
+.big-digits{font-family:var(--font-title);font-size:28px;letter-spacing:1.5px}
+.mono{font-family:var(--font-mono)}
+
+.prio{font-family:var(--font-mono);font-size:10px;padding:2px 6px;border-radius:4px;text-transform:uppercase}
+.prio.High{background:var(--orange);color:#02060a;font-weight:700}
+.prio.Medium{border:1px solid var(--cyan);color:var(--cyan)}
+.prio.Low{border:1px solid var(--muted);color:var(--muted)}
+
+dialog{margin:auto;background:#06111c;color:var(--text);border:1px solid var(--orange);border-radius:12px;padding:18px;max-width:560px;width:94vw;max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(2,6,10,0.8)}
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.form-row label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.form-row input,.form-row select,.form-row textarea{padding:6px 8px;background:#02060a;border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;color:var(--text)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+@media (max-width:900px){.today-grid,.board-grid{grid-template-columns:1fr}.quick-in{width:150px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>WORK // WORKSPACE</h1>
+      <nav class="tabs" id="tabs" aria-label="Work sections">
+        <button class="tab-btn" data-tab="today">TODAY</button>
+        <button class="tab-btn" data-tab="projects">PROJECTS</button>
+        <button class="tab-btn" data-tab="tasks">TASKS</button>
+        <button class="tab-btn" data-tab="review">REVIEW</button>
+      </nav>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="badge" id="inbox-badge">0 inbox</span>
+      <input class="quick-in" id="quick-task" placeholder="Add a task... press Enter" aria-label="Quick add task">
+      <button class="small-btn" id="export-btn">EXPORT</button>
+      <a class="hud-btn" href="index.html">BACK TO HUD</a>
+    </div>
+  </header>
+
+  <div id="aria-live" style="position:absolute;left:-9999px" aria-live="polite"></div>
+  <main id="view"></main>
+</div>
+
+<dialog id="proj-modal" aria-labelledby="pm-title">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h2 id="pm-title" class="panel-title">PROJECT</h2>
+    <button class="small-btn" id="close-pm">CLOSE</button>
+  </div>
+  <div id="pm-body"></div>
+</dialog>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const STORE_KEY = 'friday-work-v1';
+
+function isoDate(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function offsetDate(s, n) { const [y,m,d] = s.split('-').map(Number); const dt = new Date(y, m-1, d); dt.setDate(dt.getDate()+n); return isoDate(dt); }
+
+function seedWork() {
+  const today = isoDate();
+  const projects = [
+    { id:'pr1', name:'Client MVP', client:'Acme Corp', status:'ACTIVE', deadline:offsetDate(today, 21), notes:'Core auth & dashboard.', waitingOn:[{ who:'Alex', what:'API keys', since:offsetDate(today,-3) }], decisions:[{ date:offsetDate(today,-5), decision:'Use Postgres', reason:'Relational integrity' }], archived:false },
+    { id:'pr2', name:'Website refresh', client:'Internal', status:'ACTIVE', deadline:offsetDate(today, 30), notes:'Dark glass theme.', waitingOn:[{ who:'Sara', what:'Copy review', since:offsetDate(today,-2) }], decisions:[], archived:false },
+    { id:'pr3', name:'Invoice automation', client:'Internal', status:'PLANNING', deadline:offsetDate(today, 45), notes:'PDF export.', waitingOn:[], decisions:[], archived:false }
+  ];
+  const milestones = Array.from({length:8}, (_,i) => ({ id:'ms'+(i+1), projectId:'pr1', title:`MVP Milestone ${i+1}`, due:offsetDate(today, (i+1)*3), done: i < 4 }));
+  const tasks = [
+    { id:'tk1', title:'Finalize auth middleware', priority:'High', due:today, projectId:'pr1', milestoneId:'ms5', status:'DOING', inbox:false, createdAt:offsetDate(today,-3), completedAt:null },
+    { id:'tk2', title:'Fix billing webhook', priority:'High', due:offsetDate(today,-2), projectId:'pr1', status:'TO DO', inbox:false, createdAt:offsetDate(today,-5), completedAt:null },
+    { id:'tk3', title:'Update hero copy', priority:'Medium', due:offsetDate(today,-1), projectId:'pr2', status:'TO DO', inbox:false, createdAt:offsetDate(today,-4), completedAt:null },
+    { id:'tk4', title:'Draft invoice schema', priority:'Low', due:offsetDate(today, 5), projectId:'pr3', status:'TO DO', inbox:false, createdAt:offsetDate(today,-2), completedAt:null },
+    { id:'tk5', title:'Email client status update', priority:'Medium', due:today, projectId:'pr1', status:'DONE', inbox:false, createdAt:offsetDate(today,-1), completedAt:today },
+    { id:'tk6', title:'Check DNS TTL', priority:'Low', due:'', projectId:'', status:'TO DO', inbox:true, createdAt:today, completedAt:null },
+    { id:'tk7', title:'Buy desk cable tray', priority:'Low', due:'', projectId:'', status:'TO DO', inbox:true, createdAt:today, completedAt:null },
+    { id:'tk8', title:'Review PR #14', priority:'High', due:'', projectId:'', status:'TO DO', inbox:true, createdAt:today, completedAt:null }
+  ];
+  const sessions = Array.from({length:10}, (_,i) => ({
+    id:'ws'+i, date:offsetDate(today, -i), start:'09:30', minutes: i===0 ? 90 : 180, habit:'deepwork', projectId:'pr1', focus:4, notes:'MVP work'
+  }));
+  const todayState = {
+    date: today,
+    top3: [{ id:'tk1', done:false }, { id:'tk2', done:false }, { id:'tk3', done:false }],
+    deliverables: [{ id:'d1', text:'Ship auth PR', done:false }],
+    shutdown: [
+      { text:'Update tasks', done:false },
+      { text:'Clear inbox', done:false },
+      { text:'Pick tomorrow top 3', done:false },
+      { text:'Close tabs', done:false }
+    ]
+  };
+  const reviews = [{ weekStart: offsetDate(today, -7), wentWell:'Shipped 4 milestones.', gotInTheWay:'Context switching.', nextTop3:'Finish auth, webhook, and copy.' }];
+  return { projects, milestones, tasks, sessions, today: todayState, reviews, timer: { running:false, startedAt:null, accumulatedMs:0, projectId:'pr1', parking:[] } };
+}
+
+let state;
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  state = raw ? JSON.parse(raw) : seedWork();
+  if (!raw) localStorage.setItem(STORE_KEY, JSON.stringify(state));
+} catch (_) { state = seedWork(); }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {} }
+
+let currentTab = 'today', taskView = 'LIST';
+function readHash() {
+  const h = location.hash.replace('#','').toLowerCase();
+  if (['today','projects','tasks','review'].includes(h)) currentTab = h;
+}
+readHash();
+window.addEventListener('hashchange', () => { readHash(); render(); });
+function setTab(t) { currentTab = t; if (location.hash.replace('#','') !== t) history.replaceState(null, '', '#' + t); render(); }
+
+function logToAnalytics(minutes, topicName) {
+  try {
+    const an = JSON.parse(localStorage.getItem('friday-analytics-v2') || '{"sessions":[]}');
+    an.sessions.push({ id:'s'+Date.now(), date:isoDate(), start:new Date().toTimeString().slice(0,5), minutes, habit:'deepwork', topic:topicName });
+    localStorage.setItem('friday-analytics-v2', JSON.stringify(an));
+  } catch (_) {}
+}
+
+function fmtMs(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+
+function renderToday() {
+  const today = isoDate();
+  const dwMin = state.sessions.filter(s => s.date === today).reduce((a,s) => a + s.minutes, 0);
+  const due = state.tasks.filter(t => !t.completedAt && t.due && t.due <= today);
+  const tm = state.timer;
+  const el = tm.accumulatedMs + (tm.running && tm.startedAt ? Date.now() - tm.startedAt : 0);
+  const allTop3Done = state.today.top3.every(x => x.done);
+  const allShutDone = state.today.shutdown.every(x => x.done);
+
+  $('#view').innerHTML = `<div class="today-grid">
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">01 // TOP 3 PRIORITIES</span>${allTop3Done ? '<span class="prio Medium">DAY WON</span>' : ''}</div>
+      ${state.today.top3.map((slot,i) => {
+        const t = state.tasks.find(x => x.id === slot.id);
+        return `<label class="item-row"><span><input type="checkbox" data-top3="${i}" ${slot.done?'checked':''}> ${esc(t?.title || 'Empty slot')}</span><span class="prio ${t?.priority||'Low'}">${t?.priority||'—'}</span></label>`;
+      }).join('')}
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">02 // DEEP WORK (${dwMin} / 240 MIN)</span><a class="small-btn cyan" href="analytics.html">CHARTS</a></div>
+      <div class="big-digits tabular" id="dw-disp" style="text-align:center">${fmtMs(el)}</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="small-btn cyan" id="dw-toggle">${tm.running ? 'PAUSE' : 'START A BLOCK'}</button>
+        <button class="small-btn" id="dw-stop">STOP &amp; LOG</button>
+      </div>
+      <form id="park-form" style="display:flex;gap:6px"><input id="park-in" class="quick-in" style="flex:1" placeholder="Distraction parking lot..."><button type="submit" class="small-btn">PARK</button></form>
+      <div id="dw-log-box" style="display:none"></div>
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">03 // DUE &amp; OVERDUE (${due.length})</span></div>
+      ${due.map(t => `<div class="item-row">
+        <span><span class="prio ${t.priority}">${t.priority}</span> ${esc(t.title)} <span class="panel-sub">(${t.due < today ? 'Overdue' : 'Today'})</span></span>
+        <div style="display:flex;gap:4px">
+          <button class="small-btn cyan" data-done-tk="${t.id}">DONE</button>
+          <button class="small-btn" data-snooze-tk="${t.id}">+1D</button>
+        </div>
+      </div>`).join('') || '<p class="panel-sub">No overdue or due tasks.</p>'}
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">04 // SHUTDOWN CHECKLIST</span>${allShutDone ? '<span class="prio Medium">DONE FOR TODAY</span>' : ''}</div>
+      ${state.today.shutdown.map((s,i) => `<label class="item-row"><span><input type="checkbox" data-shut="${i}" ${s.done?'checked':''}> ${esc(s.text)}</span></label>`).join('')}
+    </section>
+  </div>`;
+
+  $$('[data-top3]').forEach(c => c.onchange = () => { state.today.top3[+c.dataset.top3].done = c.checked; save(); renderToday(); });
+  $$('[data-shut]').forEach(c => c.onchange = () => { state.today.shutdown[+c.dataset.shut].done = c.checked; save(); renderToday(); });
+  $$('[data-done-tk]').forEach(b => b.onclick = () => { const t = state.tasks.find(x=>x.id===b.dataset.doneTk); if(t){ t.completedAt = today; t.status='DONE'; save(); render(); } });
+  $$('[data-snooze-tk]').forEach(b => b.onclick = () => { const t = state.tasks.find(x=>x.id===b.dataset.snoozeTk); if(t){ t.due = offsetDate(today, 1); save(); renderToday(); } });
+
+  $('#park-form').onsubmit = e => {
+    e.preventDefault();
+    const v = $('#park-in').value.trim();
+    if (!v) return;
+    state.tasks.push({ id:'tk'+Date.now(), title:v, priority:'Low', due:'', projectId:'', status:'TO DO', inbox:true, createdAt:today, completedAt:null });
+    $('#park-in').value = ''; save(); render();
+  };
+  $('#dw-toggle').onclick = () => {
+    if (tm.running) { tm.accumulatedMs += Date.now() - tm.startedAt; tm.running = false; }
+    else { tm.startedAt = Date.now(); tm.running = true; window.postMessage({ type:'friday:start', mode:'stopwatch', label:'Deep Work', habit:'deepwork' }, '*'); }
+    save(); renderToday();
+  };
+  $('#dw-stop').onclick = () => {
+    const totalMs = tm.accumulatedMs + (tm.running && tm.startedAt ? Date.now() - tm.startedAt : 0);
+    tm.running = false; tm.accumulatedMs = 0; save();
+    const mins = Math.max(1, Math.round(totalMs / 60000));
+    const box = $('#dw-log-box'); box.style.display = 'block';
+    box.innerHTML = `<div class="mono" style="font-size:12px;margin-bottom:6px">Log ${mins}m deep work?</div><button class="small-btn cyan" id="dw-log">LOG</button> <button class="small-btn" id="dw-disc">DISCARD</button>`;
+    $('#dw-log').onclick = () => {
+      state.sessions.push({ id:'ws'+Date.now(), date:today, start:new Date().toTimeString().slice(0,5), minutes:mins, habit:'deepwork', projectId:tm.projectId, focus:4 });
+      logToAnalytics(mins, 'Deep Work'); save(); render();
+    };
+    $('#dw-disc').onclick = () => renderToday();
+  };
+}
+
+function renderProjects() {
+  const today = isoDate();
+  $('#view').innerHTML = `<div class="cards-grid">${state.projects.filter(p=>!p.archived).map(p => {
+    const pTasks = state.tasks.filter(t => t.projectId === p.id);
+    const done = pTasks.filter(t => t.completedAt).length;
+    const ms = state.milestones.filter(m => m.projectId === p.id);
+    const days = Math.round((new Date(p.deadline) - new Date(today)) / 86400000);
+    return `<section class="panel" data-proj="${p.id}" style="cursor:pointer"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">${esc(p.name)}</span><span class="prio Medium">${p.status}</span></div>
+      <div class="panel-sub">${esc(p.client)} · Due in ${days}d</div>
+      <div class="mono" style="font-size:12px">Tasks: ${done}/${pTasks.length} · Milestones: ${ms.filter(m=>m.done).length}/${ms.length}</div>
+      ${p.waitingOn.length ? `<div class="panel-sub">Waiting on: ${p.waitingOn.map(w=>w.who).join(', ')}</div>` : ''}
+    </section>`;
+  }).join('')}</div>`;
+
+  $$('[data-proj]').forEach(el => el.onclick = () => {
+    const p = state.projects.find(x => x.id === el.dataset.proj);
+    const ms = state.milestones.filter(m => m.projectId === p.id);
+    $('#pm-title').textContent = p.name.toUpperCase();
+    $('#pm-body').innerHTML = `<div class="panel-sub" style="margin-bottom:8px">${esc(p.client)} · ${p.status} · Deadline ${p.deadline}</div>
+    <div class="panel-title" style="margin-bottom:6px">MILESTONES (${ms.filter(m=>m.done).length}/${ms.length})</div>
+    ${ms.map(m => `<label class="item-row" style="margin-bottom:4px"><span><input type="checkbox" data-ms="${m.id}" ${m.done?'checked':''}> ${esc(m.title)}</span><span class="panel-sub">${m.due}</span></label>`).join('') || '<p class="panel-sub">No milestones.</p>'}
+    <div class="form-row" style="margin-top:10px"><label>NOTES</label><textarea id="pm-notes" rows="3">${esc(p.notes)}</textarea></div>`;
+    $$('[data-ms]').forEach(c => c.onchange = () => { const m = state.milestones.find(x=>x.id===c.dataset.ms); if(m){ m.done=c.checked; save(); } });
+    $('#pm-notes').oninput = e => { p.notes = e.target.value; save(); };
+    $('#proj-modal').showModal();
+  });
+}
+
+function renderTasks() {
+  const inbox = state.tasks.filter(t => t.inbox && !t.completedAt);
+  const cols = ['TO DO', 'DOING', 'DONE'];
+  $('#view').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <span class="panel-title">TASKS (${state.tasks.length})</span>
+    <div style="display:flex;gap:6px"><button class="small-btn ${taskView==='LIST'?'cyan':''}" id="tv-list">LIST</button><button class="small-btn ${taskView==='BOARD'?'cyan':''}" id="tv-board">BOARD</button></div>
+  </div>
+  ${inbox.length ? `<section class="panel" style="margin-bottom:12px"><div class="panel-head"><span class="panel-title">INBOX (${inbox.length})</span></div>
+    ${inbox.map(t => `<div class="item-row"><span>${esc(t.title)}</span><button class="small-btn cyan" data-sort-tk="${t.id}">SORT TO ACTIVE</button></div>`).join('')}
+  </section>` : ''}
+  ${taskView === 'LIST' ? `<section class="panel">${state.tasks.map(t => `<div class="item-row">
+    <span><span class="prio ${t.priority}">${t.priority}</span> ${esc(t.title)}</span>
+    <span class="panel-sub">${t.status} · ${t.due || 'No due'}</span>
+  </div>`).join('')}</section>` : `<div class="board-grid">${cols.map(c => `<section class="panel"><div class="panel-title">${c}</div>
+    ${state.tasks.filter(t=>t.status===c).map(t=>`<div class="item-row"><span>${esc(t.title)}</span><span class="prio ${t.priority}">${t.priority}</span></div>`).join('')}
+  </section>`).join('')}</div>`}`;
+
+  $('#tv-list').onclick = () => { taskView = 'LIST'; renderTasks(); };
+  $('#tv-board').onclick = () => { taskView = 'BOARD'; renderTasks(); };
+  $$('[data-sort-tk]').forEach(b => b.onclick = () => { const t = state.tasks.find(x=>x.id===b.dataset.sortTk); if(t){ t.inbox=false; t.projectId=state.projects[0]?.id||''; save(); render(); } });
+}
+
+function renderReview() {
+  const shipped = state.tasks.filter(t => t.completedAt).length;
+  const dwTotal = state.sessions.reduce((a,s) => a + s.minutes, 0);
+  const r = state.reviews[0] || { wentWell:'', gotInTheWay:'', nextTop3:'' };
+  $('#view').innerHTML = `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+    <div class="panel-head"><span class="panel-title">WEEKLY REVIEW</span><button class="small-btn cyan" id="copy-rev">COPY SUMMARY</button></div>
+    <div class="mono" style="font-size:13px">Shipped tasks: <strong>${shipped}</strong> · Deep work logged: <strong>${(dwTotal/60).toFixed(1)}h</strong></div>
+    <div class="form-row"><label>WHAT WENT WELL</label><textarea id="rev-well" rows="2">${esc(r.wentWell)}</textarea></div>
+    <div class="form-row"><label>WHAT GOT IN THE WAY</label><textarea id="rev-way" rows="2">${esc(r.gotInTheWay)}</textarea></div>
+    <div class="form-row"><label>TOP 3 FOR NEXT WEEK</label><textarea id="rev-top" rows="2">${esc(r.nextTop3)}</textarea></div>
+  </section>`;
+  $('#copy-rev').onclick = () => navigator.clipboard?.writeText(`Weekly Review\nShipped: ${shipped}\nDeep Work: ${(dwTotal/60).toFixed(1)}h\nWell: ${$('#rev-well').value}`);
+}
+
+$('#tabs').onclick = e => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); };
+$('#close-pm').onclick = () => { $('#proj-modal').close(); render(); };
+$('#quick-task').onkeydown = e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    state.tasks.push({ id:'tk'+Date.now(), title:e.target.value.trim(), priority:'Medium', due:'', projectId:'', status:'TO DO', inbox:true, createdAt:isoDate(), completedAt:null });
+    e.target.value = ''; save(); render();
+  }
+};
+$('#export-btn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type:'application/json' }));
+  a.download = `friday-work-${isoDate()}.json`;
+  a.click();
+};
+
+function render() {
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
+  $('#inbox-badge').textContent = `${state.tasks.filter(t=>t.inbox && !t.completedAt).length} inbox`;
+  if (currentTab === 'today') renderToday();
+  else if (currentTab === 'projects') renderProjects();
+  else if (currentTab === 'tasks') renderTasks();
+  else if (currentTab === 'review') renderReview();
+}
+
+setInterval(() => {
+  if (currentTab === 'today' && state.timer.running && $('#dw-disp')) {
+    $('#dw-disp').textContent = fmtMs(state.timer.accumulatedMs + (Date.now() - state.timer.startedAt));
+  }
+}, 250);
+
+render();
+})();
+</script>
+</body>
+</html>
