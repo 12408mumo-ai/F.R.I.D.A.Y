@@ -6,26 +6,26 @@
 <title>F.R.I.D.A.Y. // ANALYTICS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#02060a;
+  --bg:#05070c;
   --panel:rgba(6,15,25,0.88);
   --panel-alt:rgba(10,22,36,0.75);
-  --orange:#ff8a2a;
-  --orange-dim:rgba(255,138,42,0.25);
-  --cyan:#4fd8f0;
-  --cyan-dim:rgba(79,216,240,0.22);
-  --text:#e8f4f9;
-  --muted:#9bb8c4;
-  --border:rgba(255,138,42,0.45);
+  --orange:#4f8cff;--blue:#4f8cff;
+  --orange-dim:rgba(130,170,255,.10);--hairline:rgba(130,170,255,.10);
+  --cyan:#7fb0ff;--blue-light:#7fb0ff;
+  --cyan-dim:rgba(130,170,255,.20);--hairline-strong:rgba(130,170,255,.20);
+  --text:#eef2fb;
+  --muted:#8793ad;--dim:#566079;--ice:#c9dcff;--deep:#2456c9;
+  --border:rgba(130,170,255,.20);
   --grid:rgba(155,184,196,0.12);
-  --font-title:'Orbitron',sans-serif;
-  --font-ui:'Rajdhani',sans-serif;
+  --font-title:"Goku","Bodoni Moda","Didot",Georgia,serif;
+  --font-ui:"Inter",sans-serif;
   --font-mono:'JetBrains Mono',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:radial-gradient(circle at 50% 38%,#0a1929 0%,#02060a 72%);color:var(--text);font-family:var(--font-ui);font-size:15px;line-height:1.35;overflow-x:hidden}
+html,body{height:100%;background:radial-gradient(ellipse at 50% 0%,rgba(79,140,255,0.08) 0%,#05070c 60%);color:var(--text);font-family:var(--font-ui);font-size:15px;line-height:1.35;overflow-x:hidden}
 button,input,select,textarea{font-family:inherit;color:inherit}
 button{cursor:pointer;background:none;border:none}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
@@ -33,22 +33,22 @@ button{cursor:pointer;background:none;border:none}
 
 /* App Shell */
 .app{display:flex;flex-direction:column;min-height:100vh;padding:12px 16px;gap:12px;max-width:1920px;margin:0 auto}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 0 18px rgba(255,138,42,0.14);flex-wrap:wrap}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 0 18px rgba(79,140,255,0.14);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.brand h1{font-family:var(--font-title);font-size:16px;letter-spacing:1.6px;color:var(--orange);text-shadow:0 0 10px rgba(255,138,42,0.35);white-space:nowrap}
+.brand h1{font-family:var(--font-title);font-size:16px;letter-spacing:1.6px;color:var(--orange);text-shadow:0 0 10px rgba(79,140,255,0.35);white-space:nowrap}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:2px 0}
 .tab-btn{padding:6px 11px;border-radius:6px;font-family:var(--font-title);font-size:11px;letter-spacing:0.9px;color:var(--muted);border:1px solid transparent;white-space:nowrap;transition:all .18s ease}
 .tab-btn:hover{color:var(--text);border-color:var(--orange-dim)}
-.tab-btn.active{color:#02060a;background:var(--orange);font-weight:700;box-shadow:0 0 12px rgba(255,138,42,0.45)}
+.tab-btn.active{color:#05070c;background:var(--orange);font-weight:700;box-shadow:0 0 12px rgba(79,140,255,0.45)}
 .top-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .range-group{display:flex;background:rgba(2,6,10,0.7);border:1px solid var(--border);border-radius:6px;overflow:hidden}
 .range-btn{padding:5px 9px;font-family:var(--font-mono);font-size:11px;color:var(--muted);transition:all .15s}
 .range-btn.active{background:var(--cyan-dim);color:var(--cyan);font-weight:700}
 .hud-btn{padding:6px 12px;border:1px solid var(--cyan);border-radius:6px;color:var(--cyan);font-family:var(--font-title);font-size:11px;letter-spacing:0.8px;transition:all .18s}
-.hud-btn:hover{background:var(--cyan-dim);box-shadow:0 0 10px rgba(79,216,240,0.35)}
+.hud-btn:hover{background:var(--cyan-dim);box-shadow:0 0 10px rgba(127,176,255,0.35)}
 
 /* Glass Panel */
-.panel{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 0 16px rgba(255,138,42,0.08),inset 0 0 18px rgba(79,216,240,0.03);display:flex;flex-direction:column;gap:8px;min-height:0}
+.panel{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 0 16px rgba(79,140,255,0.08),inset 0 0 18px rgba(127,176,255,0.03);display:flex;flex-direction:column;gap:8px;min-height:0}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:34px}
 .panel-title{font-family:var(--font-title);font-size:12px;letter-spacing:1.1px;color:var(--orange)}
 .panel-sub{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
@@ -82,7 +82,7 @@ button{cursor:pointer;background:none;border:none}
 .tag{font-family:var(--font-mono);font-size:10px;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:0.6px;border:1px solid currentColor}
 .tag.ahead{color:var(--cyan);border-color:var(--cyan)}
 .tag.ontrack{color:var(--orange);border-color:var(--orange)}
-.tag.behind{color:#ff5c5c;border-color:#ff5c5c}
+.tag.behind{color:#eef2fb;border-color:#eef2fb}
 .tag.neglected{color:var(--orange);background:var(--orange-dim)}
 .forgiveness{font-family:var(--font-mono);font-size:11px;color:var(--cyan);background:var(--cyan-dim);padding:3px 7px;border-radius:4px;display:inline-block}
 .risk{font-family:var(--font-mono);font-size:11px;color:var(--orange);background:var(--orange-dim);padding:3px 7px;border-radius:4px;display:inline-block}
@@ -96,7 +96,7 @@ button{cursor:pointer;background:none;border:none}
 .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;font-weight:700}
 .dots-7{display:flex;gap:4px;align-items:center}
 .dot-7{width:10px;height:10px;border-radius:2px;border:1px solid var(--orange-dim);background:transparent}
-.dot-7.hit{background:var(--orange);border-color:var(--orange);box-shadow:0 0 6px rgba(255,138,42,0.5)}
+.dot-7.hit{background:var(--orange);border-color:var(--orange);box-shadow:0 0 6px rgba(79,140,255,0.5)}
 .sparkline{width:100%;height:28px;display:block}
 
 /* Charts & Heatmaps */
@@ -107,40 +107,40 @@ button{cursor:pointer;background:none;border:none}
 .chart-svg .axis{stroke:rgba(155,184,196,0.35);stroke-width:1}
 .heatmap-wrap{overflow-x:auto;padding-bottom:4px}
 .heatmap-grid{display:grid;gap:3px;align-items:center}
-.hm-cell{width:14px;height:14px;border-radius:2px;background:rgba(255,138,42,0.08);border:1px solid rgba(255,138,42,0.14);cursor:pointer;transition:transform .1s}
+.hm-cell{width:14px;height:14px;border-radius:2px;background:rgba(79,140,255,0.08);border:1px solid rgba(79,140,255,0.14);cursor:pointer;transition:transform .1s}
 .hm-cell:hover,.hm-cell:focus-visible{transform:scale(1.2);border-color:var(--cyan);z-index:2}
-.hm-l1{background:rgba(255,138,42,0.28)}
-.hm-l2{background:rgba(255,138,42,0.52)}
-.hm-l3{background:rgba(255,138,42,0.78)}
-.hm-l4{background:#ff8a2a;box-shadow:0 0 6px rgba(255,138,42,0.45)}
-.hm-all{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 6px rgba(79,216,240,0.45)}
+.hm-l1{background:rgba(79,140,255,0.28)}
+.hm-l2{background:rgba(79,140,255,0.52)}
+.hm-l3{background:rgba(79,140,255,0.78)}
+.hm-l4{background:#4f8cff;box-shadow:0 0 6px rgba(79,140,255,0.45)}
+.hm-all{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 6px rgba(127,176,255,0.45)}
 .hm-label{font-family:var(--font-mono);font-size:10px;color:var(--muted);padding-right:6px;white-space:nowrap}
 .hm-month{font-family:var(--font-mono);font-size:9px;color:var(--muted);text-align:left}
 
 /* Progress Bars & Lists */
-.bar-track{position:relative;height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;border:1px solid rgba(255,138,42,0.2)}
+.bar-track{position:relative;height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;border:1px solid rgba(79,140,255,0.2)}
 .bar-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ffb36b);border-radius:4px;transition:width .25s ease}
 .bar-fill.cyan{background:linear-gradient(90deg,#269bb0,var(--cyan))}
 .tick{position:absolute;top:0;bottom:0;width:2px;background:rgba(2,6,10,0.85)}
-.insight-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 9px;background:var(--panel-alt);border:1px solid rgba(255,138,42,0.22);border-radius:8px;font-size:13px}
+.insight-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 9px;background:var(--panel-alt);border:1px solid rgba(79,140,255,0.22);border-radius:8px;font-size:13px}
 .small-btn{padding:4px 8px;border:1px solid var(--orange);border-radius:5px;font-family:var(--font-mono);font-size:10px;color:var(--orange);white-space:nowrap;transition:all .15s}
 .small-btn:hover{background:var(--orange-dim)}
 .small-btn.cyan{border-color:var(--cyan);color:var(--cyan)}
 .small-btn.cyan:hover{background:var(--cyan-dim)}
 
 /* Tables */
-.table-wrap{overflow:auto;max-height:280px;border:1px solid rgba(255,138,42,0.2);border-radius:8px}
+.table-wrap{overflow:auto;max-height:280px;border:1px solid rgba(79,140,255,0.2);border-radius:8px}
 table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12px}
 th,td{padding:7px 10px;text-align:left;border-bottom:1px solid rgba(155,184,196,0.12)}
 th{background:rgba(2,6,10,0.85);color:var(--orange);position:sticky;top:0;font-size:11px;letter-spacing:0.6px}
-tr:hover td{background:rgba(79,216,240,0.04)}
+tr:hover td{background:rgba(127,176,255,0.04)}
 
 /* Forms & Modals */
 dialog{margin:auto;background:#06111c;color:var(--text);border:1px solid var(--orange);border-radius:12px;padding:18px;max-width:480px;width:92vw;box-shadow:0 0 30px rgba(0,0,0,0.8)}
 dialog::backdrop{background:rgba(2,6,10,0.78);backdrop-filter:blur(3px)}
 .form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .form-row label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
-.form-row input,.form-row select,.form-row textarea{padding:7px 9px;background:#02060a;border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;color:var(--text)}
+.form-row input,.form-row select,.form-row textarea{padding:7px 9px;background:#05070c;border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;color:var(--text)}
 .btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 
 /* Tooltip */
@@ -500,7 +500,7 @@ function quickLog(habit, minutes, topic = '') {
 }
 
 // SVG Helpers
-function ringSVG(val, target, color = '#ff8a2a') {
+function ringSVG(val, target, color = '#4f8cff') {
   const r = 28, c = 2 * Math.PI * r, pct = Math.min(1, val / Math.max(1, target));
   return `<div class="ring-wrap">
     <svg viewBox="0 0 68 68" role="img" aria-label="${val} of ${target} minutes">
@@ -517,7 +517,7 @@ function sparklineSVG(habit) {
   const max = Math.max(TARGETS[habit], ...vals, 1);
   const pts = vals.map((v, i) => `${(i / 13) * 140},${26 - (v / max) * 22}`).join(' ');
   return `<svg class="sparkline" viewBox="0 0 140 28" preserveAspectRatio="none" aria-hidden="true">
-    <polyline fill="none" stroke="#4fd8f0" stroke-width="1.8" points="${pts}"/>
+    <polyline fill="none" stroke="#7fb0ff" stroke-width="1.8" points="${pts}"/>
   </svg>`;
 }
 
@@ -536,10 +536,10 @@ function barChartSVG(title, labels, seriesA, seriesB = null, unit = 'm') {
     const x = padL + i * step + 3;
     const bw = seriesB ? Math.max(4, (step - 8) / 2) : Math.max(6, step - 8);
     const hA = (seriesA[i] / max) * plotH;
-    body += `<rect x="${x}" y="${padT + plotH - hA}" width="${bw}" height="${Math.max(1, hA)}" fill="#ff8a2a" tabindex="0" data-tip="${esc(lbl)}: ${seriesA[i]}${unit}"/>`;
+    body += `<rect x="${x}" y="${padT + plotH - hA}" width="${bw}" height="${Math.max(1, hA)}" fill="#4f8cff" tabindex="0" data-tip="${esc(lbl)}: ${seriesA[i]}${unit}"/>`;
     if (seriesB) {
       const hB = (seriesB[i] / max) * plotH;
-      body += `<rect x="${x + bw + 2}" y="${padT + plotH - hB}" width="${bw}" height="${Math.max(1, hB)}" fill="#4fd8f0" tabindex="0" data-tip="${esc(lbl)} (prior): ${seriesB[i]}${unit}"/>`;
+      body += `<rect x="${x + bw + 2}" y="${padT + plotH - hB}" width="${bw}" height="${Math.max(1, hB)}" fill="#7fb0ff" tabindex="0" data-tip="${esc(lbl)} (prior): ${seriesB[i]}${unit}"/>`;
     }
     if (labels.length <= 14 || i % Math.ceil(labels.length / 8) === 0) {
       body += `<text x="${x}" y="${h - 6}">${esc(lbl)}</text>`;
@@ -596,7 +596,7 @@ function renderOverview() {
     <div class="dots"><span></span><span></span><span></span></div>
     <div class="panel-head"><span class="panel-title">WEEKLY SCORE</span><span class="panel-sub">ALL TARGETS</span></div>
     <div class="ring-row" style="margin:auto 0">
-      ${ringSVG(score, 100, '#4fd8f0')}
+      ${ringSVG(score, 100, '#7fb0ff')}
       <div>
         <div class="big-num">${score}%</div>
         <div class="panel-sub">${met} of 21 habit-days met</div>

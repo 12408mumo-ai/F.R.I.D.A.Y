@@ -6,44 +6,44 @@
 <title>F.R.I.D.A.Y. // WORK WORKSPACE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#02060a;
+  --bg:#05070c;
   --panel:rgba(6,15,25,0.88);
   --panel-alt:rgba(10,22,36,0.78);
-  --orange:#ff8a2a;
-  --orange-dim:rgba(255,138,42,0.25);
-  --cyan:#4fd8f0;
-  --cyan-dim:rgba(79,216,240,0.22);
-  --text:#e8f4f9;
-  --muted:#9bb8c4;
-  --border:rgba(255,138,42,0.45);
-  --font-title:'Orbitron',sans-serif;
-  --font-ui:'Rajdhani',sans-serif;
+  --orange:#4f8cff;--blue:#4f8cff;
+  --orange-dim:rgba(130,170,255,.10);--hairline:rgba(130,170,255,.10);
+  --cyan:#7fb0ff;--blue-light:#7fb0ff;
+  --cyan-dim:rgba(130,170,255,.20);--hairline-strong:rgba(130,170,255,.20);
+  --text:#eef2fb;
+  --muted:#8793ad;--dim:#566079;--ice:#c9dcff;--deep:#2456c9;
+  --border:rgba(130,170,255,.20);
+  --font-title:"Goku","Bodoni Moda","Didot",Georgia,serif;
+  --font-ui:"Inter",sans-serif;
   --font-mono:'JetBrains Mono',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%;background:radial-gradient(circle at 50% 35%,#0a1929 0%,#02060a 72%);color:var(--text);font-family:var(--font-ui);font-size:15px;line-height:1.35}
+html,body{min-height:100%;background:radial-gradient(ellipse at 50% 0%,rgba(79,140,255,0.08) 0%,#05070c 60%);color:var(--text);font-family:var(--font-ui);font-size:15px;line-height:1.35}
 button,input,select,textarea{font-family:inherit;color:inherit}
 button{cursor:pointer;background:none;border:none}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .tabular{font-variant-numeric:tabular-nums}
 
 .app{display:flex;flex-direction:column;min-height:100vh;padding:12px 16px;gap:12px;max-width:1680px;margin:0 auto}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 0 18px rgba(255,138,42,0.14);flex-wrap:wrap}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 0 18px rgba(79,140,255,0.14);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand h1{font-family:var(--font-title);font-size:15px;letter-spacing:1.5px;color:var(--orange)}
 .tabs{display:flex;gap:4px;overflow-x:auto}
 .tab-btn{padding:6px 11px;border-radius:6px;font-family:var(--font-title);font-size:11px;letter-spacing:0.8px;color:var(--muted);border:1px solid transparent;white-space:nowrap}
-.tab-btn.active{color:#02060a;background:var(--orange);font-weight:700}
+.tab-btn.active{color:#05070c;background:var(--orange);font-weight:700}
 .hud-btn{padding:6px 11px;border:1px solid var(--cyan);border-radius:6px;color:var(--cyan);font-family:var(--font-title);font-size:11px;text-decoration:none;white-space:nowrap}
 .small-btn{padding:4px 8px;border:1px solid var(--orange);border-radius:5px;font-family:var(--font-mono);font-size:11px;color:var(--orange);white-space:nowrap}
 .small-btn.cyan{border-color:var(--cyan);color:var(--cyan)}
 .badge{padding:3px 8px;border-radius:12px;background:var(--orange-dim);color:var(--orange);font-family:var(--font-mono);font-size:11px}
 .quick-in{padding:5px 10px;background:rgba(2,6,10,0.85);border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;width:210px}
 
-.panel{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 0 16px rgba(255,138,42,0.08);display:flex;flex-direction:column;gap:8px}
+.panel{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 0 16px rgba(79,140,255,0.08);display:flex;flex-direction:column;gap:8px}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:34px;flex-wrap:wrap}
 .panel-title{font-family:var(--font-title);font-size:12px;letter-spacing:1.1px;color:var(--orange)}
 .panel-sub{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
@@ -55,12 +55,12 @@ button{cursor:pointer;background:none;border:none}
 .today-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .board-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;background:var(--panel-alt);border:1px solid rgba(255,138,42,0.2);border-radius:8px;font-size:13px}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;background:var(--panel-alt);border:1px solid rgba(79,140,255,0.2);border-radius:8px;font-size:13px}
 .big-digits{font-family:var(--font-title);font-size:28px;letter-spacing:1.5px}
 .mono{font-family:var(--font-mono)}
 
 .prio{font-family:var(--font-mono);font-size:10px;padding:2px 6px;border-radius:4px;text-transform:uppercase}
-.prio.High{background:var(--orange);color:#02060a;font-weight:700}
+.prio.High{background:var(--orange);color:#05070c;font-weight:700}
 .prio.Medium{border:1px solid var(--cyan);color:var(--cyan)}
 .prio.Low{border:1px solid var(--muted);color:var(--muted)}
 
@@ -68,7 +68,7 @@ dialog{margin:auto;background:#06111c;color:var(--text);border:1px solid var(--o
 dialog::backdrop{background:rgba(2,6,10,0.8)}
 .form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 .form-row label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
-.form-row input,.form-row select,.form-row textarea{padding:6px 8px;background:#02060a;border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;color:var(--text)}
+.form-row input,.form-row select,.form-row textarea{padding:6px 8px;background:#05070c;border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;color:var(--text)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 @media (max-width:900px){.today-grid,.board-grid{grid-template-columns:1fr}.quick-in{width:150px}}
