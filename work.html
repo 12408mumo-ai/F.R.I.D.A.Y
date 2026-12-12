@@ -291,23 +291,74 @@ function renderProjects() {
 function renderTasks() {
   const inbox = state.tasks.filter(t => t.inbox && !t.completedAt);
   const cols = ['TO DO', 'DOING', 'DONE'];
-  $('#view').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+  $('#view').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
     <span class="panel-title">TASKS (${state.tasks.length})</span>
-    <div style="display:flex;gap:6px"><button class="small-btn ${taskView==='LIST'?'cyan':''}" id="tv-list">LIST</button><button class="small-btn ${taskView==='BOARD'?'cyan':''}" id="tv-board">BOARD</button></div>
+    <div style="display:flex;gap:6px">
+      <button class="small-btn cyan" id="add-task-btn">+ ADD TASK</button>
+      <button class="small-btn ${taskView==='LIST'?'cyan':''}" id="tv-list">LIST</button>
+      <button class="small-btn ${taskView==='BOARD'?'cyan':''}" id="tv-board">BOARD</button>
+    </div>
   </div>
   ${inbox.length ? `<section class="panel" style="margin-bottom:12px"><div class="panel-head"><span class="panel-title">INBOX (${inbox.length})</span></div>
     ${inbox.map(t => `<div class="item-row"><span>${esc(t.title)}</span><button class="small-btn cyan" data-sort-tk="${t.id}">SORT TO ACTIVE</button></div>`).join('')}
   </section>` : ''}
-  ${taskView === 'LIST' ? `<section class="panel">${state.tasks.map(t => `<div class="item-row">
-    <span><span class="prio ${t.priority}">${t.priority}</span> ${esc(t.title)}</span>
-    <span class="panel-sub">${t.status} · ${t.due || 'No due'}</span>
-  </div>`).join('')}</section>` : `<div class="board-grid">${cols.map(c => `<section class="panel"><div class="panel-title">${c}</div>
-    ${state.tasks.filter(t=>t.status===c).map(t=>`<div class="item-row"><span>${esc(t.title)}</span><span class="prio ${t.priority}">${t.priority}</span></div>`).join('')}
+  ${taskView === 'LIST' ? `<section class="panel">${state.tasks.map(t => {
+    const subs = t.subtasks || [];
+    const subDone = subs.filter(s => s.done).length;
+    return `<div class="item-row" data-open-tk="${t.id}" style="cursor:pointer">
+      <span><span class="prio ${t.priority}">${t.priority}</span> ${esc(t.title)} ${subs.length ? `<span class="panel-sub">(${subDone}/${subs.length} subtasks)</span>` : ''}</span>
+      <span class="panel-sub">${t.status} · Due: ${t.due || 'None'}</span>
+    </div>`;
+  }).join('')}</section>` : `<div class="board-grid">${cols.map(c => `<section class="panel"><div class="panel-title">${c}</div>
+    ${state.tasks.filter(t=>t.status===c).map(t=>`<div class="item-row" data-open-tk="${t.id}" style="cursor:pointer"><span>${esc(t.title)}</span><span class="prio ${t.priority}">${t.priority}</span></div>`).join('')}
   </section>`).join('')}</div>`}`;
 
   $('#tv-list').onclick = () => { taskView = 'LIST'; renderTasks(); };
   $('#tv-board').onclick = () => { taskView = 'BOARD'; renderTasks(); };
+  $('#add-task-btn').onclick = () => openTaskModal();
+  $$('[data-open-tk]').forEach(el => el.onclick = () => openTaskModal(el.dataset.openTk));
   $$('[data-sort-tk]').forEach(b => b.onclick = () => { const t = state.tasks.find(x=>x.id===b.dataset.sortTk); if(t){ t.inbox=false; t.projectId=state.projects[0]?.id||''; save(); render(); } });
+}
+
+function openTaskModal(id = null) {
+  const t = id ? state.tasks.find(x => x.id === id) : null;
+  if (t && !t.subtasks) t.subtasks = [];
+  $('#pm-title').textContent = t ? 'TASK & SUBTASKS' : '+ ADD TASK';
+  const subs = t ? t.subtasks : [];
+  $('#pm-body').innerHTML = `<form id="tk-form">
+    <div class="form-row"><label>TASK TITLE</label><input name="title" value="${esc(t?.title || '')}" required></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="form-row"><label>PRIORITY</label><select name="priority">${['High','Medium','Low'].map(p=>`<option ${t?.priority===p?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="form-row"><label>DEADLINE</label><input type="date" name="due" value="${esc(t?.due || isoDate())}"></div>
+    </div>
+    <div class="form-row"><label>SUBTASKS BREAKDOWN (one per line)</label><textarea name="subtasks" rows="4" placeholder="Step 1&#10;Step 2">${esc(subs.map(s=>s.text).join('\n'))}</textarea></div>
+    ${t && subs.length ? `<div class="panel-title" style="margin:6px 0">PROGRESS (${subs.filter(s=>s.done).length}/${subs.length})</div>
+      ${subs.map((s,i)=>`<label class="item-row" style="margin-bottom:4px"><span><input type="checkbox" data-sub-idx="${i}" ${s.done?'checked':''}> ${esc(s.text)}</span></label>`).join('')}` : ''}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      ${t ? `<button type="button" class="small-btn" id="tk-done-btn">${t.completedAt ? 'REOPEN' : 'MARK DONE'}</button>` : ''}
+      <button type="submit" class="small-btn cyan">SAVE TASK</button>
+    </div>
+  </form>`;
+
+  $$('[data-sub-idx]').forEach(c => c.onchange = () => { t.subtasks[+c.dataset.subIdx].done = c.checked; save(); openTaskModal(t.id); renderTasks(); });
+  if ($('#tk-done-btn')) $('#tk-done-btn').onclick = () => {
+    t.completedAt = t.completedAt ? null : isoDate();
+    t.status = t.completedAt ? 'DONE' : 'TO DO';
+    save(); $('#proj-modal').close(); render();
+  };
+  $('#tk-form').onsubmit = e => {
+    e.preventDefault();
+    const f = e.target;
+    const lines = f.subtasks.value.split('\n').map(x => x.trim()).filter(Boolean);
+    const newSubs = lines.map((text, i) => ({ text, done: t?.subtasks[i]?.text === text ? t.subtasks[i].done : false }));
+    if (t) {
+      t.title = f.title.value; t.priority = f.priority.value; t.due = f.due.value; t.subtasks = newSubs;
+    } else {
+      state.tasks.push({ id:'tk'+Date.now(), title:f.title.value, priority:f.priority.value, due:f.due.value, projectId:state.projects[0]?.id||'', status:'TO DO', inbox:false, subtasks:newSubs, createdAt:isoDate(), completedAt:null });
+    }
+    save(); $('#proj-modal').close(); render();
+  };
+  $('#proj-modal').showModal();
 }
 
 function renderReview() {
