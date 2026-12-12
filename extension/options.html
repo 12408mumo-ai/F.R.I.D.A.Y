@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>F.R.I.D.A.Y. Time Overlay // Settings</title>
+<style>
+body{background:#02060a;color:#e8f4f9;font-family:system-ui,sans-serif;padding:24px;max-width:600px;margin:0 auto}
+h1{color:#ff8a2a;font-size:18px;margin-bottom:16px}
+label{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,138,42,0.2)}
+input[type="number"],input[type="text"],textarea{background:#050c14;color:#e8f4f9;border:1px solid #ff8a2a;border-radius:4px;padding:4px 8px}
+button{margin-top:14px;background:none;border:1px solid #4fd8f0;color:#4fd8f0;padding:8px 14px;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>F.R.I.D.A.Y. TIME OVERLAY // SETTINGS</h1>
+<label>Always show overlay (even when idle) <input type="checkbox" id="alwaysShow"></label>
+<label>Hide in fullscreen video <input type="checkbox" id="hideFullscreen"></label>
+<label>12-hour clock <input type="checkbox" id="hour12"></label>
+<label>Sound on <input type="checkbox" id="soundOn"></label>
+<label>Notifications on <input type="checkbox" id="notificationsOn"></label>
+<label>Opacity (0.3 - 1.0) <input type="number" id="opacity" min="0.3" max="1" step="0.05"></label>
+<label>Pomodoro Work (min) <input type="number" id="pomoWork" min="1" max="120"></label>
+<label>Pomodoro Short Break (min) <input type="number" id="pomoShort" min="1" max="60"></label>
+<button id="save">SAVE SETTINGS</button>
+<button id="resetPos">RESET OVERLAY POSITION</button>
+<span id="status" style="margin-left:10px;color:#4fd8f0"></span>
+<script src="options.js"></script>
+</body>
+</html>
