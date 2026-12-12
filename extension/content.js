@@ -103,7 +103,7 @@
   shadow.getElementById('pip-btn').onclick = async () => {
     if (!('documentPictureInPicture' in window)) return;
     const pip = await window.documentPictureInPicture.requestWindow({ width: 300, height: 160 });
-    pip.document.body.innerHTML = `<div style="background:#050c14;color:#e8f4f9;font-family:monospace;height:100vh;display:flex;align-items:center;justify-content:center;font-size:28px" id="t">00:00</div>`;
+    pip.document.body.innerHTML = `<div style="background:#050c14;color:#eef2fb;font-family:monospace;height:100vh;display:flex;align-items:center;justify-content:center;font-size:28px" id="t">00:00</div>`;
     const iv = setInterval(() => { if (pip.closed) clearInterval(iv); else pip.document.getElementById('t').textContent = shadow.getElementById('time').textContent; }, 250);
   };
 
