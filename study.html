@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>F.R.I.D.A.Y. // STUDY WORKSPACE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02060a;
+  --panel:rgba(6,15,25,0.88);
+  --panel-alt:rgba(10,22,36,0.78);
+  --orange:#ff8a2a;
+  --orange-dim:rgba(255,138,42,0.25);
+  --cyan:#4fd8f0;
+  --cyan-dim:rgba(79,216,240,0.22);
+  --text:#e8f4f9;
+  --muted:#9bb8c4;
+  --border:rgba(255,138,42,0.45);
+  --font-title:'Orbitron',sans-serif;
+  --font-ui:'Rajdhani',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:radial-gradient(circle at 50% 35%,#0a1929 0%,#02060a 72%);color:var(--text);font-family:var(--font-ui);font-size:15px;line-height:1.35}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.tabular{font-variant-numeric:tabular-nums}
+
+.app{display:flex;flex-direction:column;min-height:100vh;padding:12px 16px;gap:12px;max-width:1680px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 0 18px rgba(255,138,42,0.14);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--font-title);font-size:15px;letter-spacing:1.5px;color:var(--orange)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab-btn{padding:6px 11px;border-radius:6px;font-family:var(--font-title);font-size:11px;letter-spacing:0.8px;color:var(--muted);border:1px solid transparent;white-space:nowrap}
+.tab-btn.active{color:#02060a;background:var(--orange);font-weight:700}
+.hud-btn{padding:6px 11px;border:1px solid var(--cyan);border-radius:6px;color:var(--cyan);font-family:var(--font-title);font-size:11px;text-decoration:none;white-space:nowrap}
+.small-btn{padding:5px 9px;border:1px solid var(--orange);border-radius:5px;font-family:var(--font-mono);font-size:11px;color:var(--orange);white-space:nowrap}
+.small-btn.cyan{border-color:var(--cyan);color:var(--cyan)}
+.badge{padding:3px 8px;border-radius:12px;background:var(--cyan-dim);color:var(--cyan);font-family:var(--font-mono);font-size:11px}
+
+.panel{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 0 16px rgba(255,138,42,0.08);display:flex;flex-direction:column;gap:10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:34px;flex-wrap:wrap}
+.panel-title{font-family:var(--font-title);font-size:12px;letter-spacing:1.1px;color:var(--orange)}
+.panel-sub{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.dots{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.dots span{width:6px;height:6px;background:var(--orange);border-radius:1px;opacity:0.85}
+.dots span:nth-child(2){opacity:0.5}
+.dots span:nth-child(3){opacity:0.25}
+
+.today-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.item-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;background:var(--panel-alt);border:1px solid rgba(255,138,42,0.2);border-radius:8px;font-size:13px}
+.big-digits{font-family:var(--font-title);font-size:30px;letter-spacing:1.5px}
+.mono{font-family:var(--font-mono)}
+.tag{font-family:var(--font-mono);font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid var(--cyan);color:var(--cyan)}
+.tag.neg{border-color:var(--orange);color:var(--orange)}
+
+.table-wrap{overflow:auto;max-height:220px;border:1px solid rgba(255,138,42,0.2);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12px}
+th,td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(155,184,196,0.12)}
+th{background:rgba(2,6,10,0.85);color:var(--orange)}
+
+dialog{margin:auto;background:#06111c;color:var(--text);border:1px solid var(--orange);border-radius:12px;padding:18px;max-width:500px;width:94vw;max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(2,6,10,0.8)}
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.form-row label{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.form-row input,.form-row select,.form-row textarea{padding:6px 8px;background:#02060a;border:1px solid var(--border);border-radius:6px;font-family:var(--font-mono);font-size:12px;color:var(--text)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+@media (max-width:900px){.today-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>STUDY // WORKSPACE</h1>
+      <nav class="tabs" id="tabs" aria-label="Study sections">
+        <button class="tab-btn" data-tab="today">TODAY</button>
+        <button class="tab-btn" data-tab="subjects">SUBJECTS</button>
+        <button class="tab-btn" data-tab="review">REVIEW</button>
+        <button class="tab-btn" data-tab="exams">EXAMS</button>
+      </nav>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="badge" id="due-badge">0 cards due</span>
+      <button class="small-btn" id="export-btn">EXPORT</button>
+      <a class="hud-btn" href="index.html">BACK TO HUD</a>
+    </div>
+  </header>
+
+  <div id="aria-live" style="position:absolute;left:-9999px" aria-live="polite"></div>
+  <main id="view"></main>
+</div>
+
+<dialog id="topic-drawer" aria-labelledby="td-title">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h2 id="td-title" class="panel-title">TOPIC</h2>
+    <button class="small-btn" id="close-td">CLOSE</button>
+  </div>
+  <div id="td-body"></div>
+</dialog>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const STORE_KEY = 'friday-study-v1';
+
+function isoDate(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function offsetDate(s, n) { const [y,m,d] = s.split('-').map(Number); const dt = new Date(y, m-1, d); dt.setDate(dt.getDate()+n); return isoDate(dt); }
+
+function seedStudy() {
+  const today = isoDate();
+  const subjects = [
+    { id:'sub1', name:'Networking', color:'#ff8a2a', archived:false },
+    { id:'sub2', name:'SQL', color:'#4fd8f0', archived:false },
+    { id:'sub3', name:'Maths', color:'#7cff8a', archived:false }
+  ];
+  const topics = [
+    { id:'t1', subjectId:'sub1', name:'Subnetting & CIDR', status:'CONFIDENT', confidence:4, notes:'VLSM practice.', lastStudied:offsetDate(today,-1) },
+    { id:'t2', subjectId:'sub1', name:'DNS Resolution', status:'REVISING', confidence:3, notes:'Recursive vs iterative.', lastStudied:offsetDate(today,-2) },
+    { id:'t3', subjectId:'sub1', name:'TCP Congestion Control', status:'LEARNING', confidence:2, notes:'AIMD, slow start.', lastStudied:offsetDate(today,-9) },
+    { id:'t4', subjectId:'sub1', name:'BGP Routing', status:'NOT STARTED', confidence:1, notes:'', lastStudied:offsetDate(today,-12) },
+    { id:'t5', subjectId:'sub2', name:'B-Tree Indexing', status:'REVISING', confidence:3, notes:'Composite index order.', lastStudied:offsetDate(today,-1) },
+    { id:'t6', subjectId:'sub2', name:'Window Functions', status:'LEARNING', confidence:3, notes:'ROW_NUMBER, RANK.', lastStudied:offsetDate(today,-3) },
+    { id:'t7', subjectId:'sub2', name:'Query Plans', status:'LEARNING', confidence:2, notes:'EXPLAIN ANALYZE.', lastStudied:offsetDate(today,-8) },
+    { id:'t8', subjectId:'sub2', name:'Normalization', status:'CONFIDENT', confidence:5, notes:'1NF to BCNF.', lastStudied:offsetDate(today,-4) },
+    { id:'t9', subjectId:'sub3', name:'Linear Algebra', status:'REVISING', confidence:4, notes:'Eigenvalues.', lastStudied:offsetDate(today,-2) },
+    { id:'t10', subjectId:'sub3', name:'Probability', status:'LEARNING', confidence:3, notes:'Bayes theorem.', lastStudied:offsetDate(today,-5) },
+    { id:'t11', subjectId:'sub3', name:'Calculus', status:'CONFIDENT', confidence:4, notes:'Chain rule.', lastStudied:offsetDate(today,-3) },
+    { id:'t12', subjectId:'sub3', name:'Graph Theory', status:'NOT STARTED', confidence:2, notes:'', lastStudied:offsetDate(today,-10) }
+  ];
+  const cards = [];
+  for (let i = 1; i <= 25; i++) {
+    const t = topics[(i - 1) % topics.length];
+    cards.push({ id:'c'+i, topicId:t.id, front:`${t.name} — Question ${i}`, back:`Key concept ${i} for ${t.name}`, ease:2.5, intervalDays:1, dueDate: i <= 8 ? today : offsetDate(today, 2), reps:1, lapses:0 });
+  }
+  const sessions = [];
+  for (let i = 19; i >= 0; i--) {
+    const d = offsetDate(today, -i);
+    const t = topics[i % topics.length];
+    sessions.push({ id:'ss'+i, date:d, start:'08:30', minutes: i === 0 ? 45 : 90 + (i % 3) * 15, subjectId:t.subjectId, topicId:t.id, topic:t.name, confidenceAfter:4, source:'timer' });
+  }
+  const exams = [
+    { id:'ex1', subjectId:'sub1', date:offsetDate(today, 18), time:'09:00', location:'Room 204', plan:[] }
+  ];
+  const plan = topics.slice(0, 4).map(t => ({ date: today, topicId: t.id, minutes: 30, done: false }));
+  return { subjects, topics, cards, sessions, exams, plan, timer: { running: false, startedAt: null, accumulatedMs: 0, mode: 'pomodoro', durationMs: 25*60000, subjectId: 'sub1', topicId: 't1' } };
+}
+
+let state;
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  state = raw ? JSON.parse(raw) : seedStudy();
+  if (!raw) localStorage.setItem(STORE_KEY, JSON.stringify(state));
+} catch (_) { state = seedStudy(); }
+
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {} }
+
+let currentTab = 'today';
+function readHash() {
+  const h = location.hash.replace('#','').toLowerCase();
+  if (['today','subjects','review','exams'].includes(h)) currentTab = h;
+}
+readHash();
+window.addEventListener('hashchange', () => { readHash(); render(); });
+function setTab(t) { currentTab = t; if (location.hash.replace('#','') !== t) history.replaceState(null, '', '#' + t); render(); }
+
+function dueCards() {
+  const today = isoDate();
+  return state.cards.filter(c => c.dueDate <= today);
+}
+
+function logToAnalytics(minutes, topicName) {
+  try {
+    const an = JSON.parse(localStorage.getItem('friday-analytics-v2') || '{"sessions":[]}');
+    an.sessions.push({ id: 's' + Date.now(), date: isoDate(), start: new Date().toTimeString().slice(0,5), minutes, habit: 'study', topic: topicName });
+    localStorage.setItem('friday-analytics-v2', JSON.stringify(an));
+  } catch (_) {}
+}
+
+function fmtMs(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+
+function renderToday() {
+  const today = isoDate();
+  const todayMin = state.sessions.filter(s => s.date === today).reduce((a,s) => a + s.minutes, 0);
+  const pct = Math.min(100, Math.round((todayMin / 120) * 100));
+  const wkMin = state.sessions.filter(s => s.date >= offsetDate(today, -6)).reduce((a,s) => a + s.minutes, 0);
+  const prevWkMin = state.sessions.filter(s => s.date >= offsetDate(today, -13) && s.date <= offsetDate(today, -7)).reduce((a,s) => a + s.minutes, 0);
+
+  const tm = state.timer;
+  const el = tm.accumulatedMs + (tm.running && tm.startedAt ? Date.now() - tm.startedAt : 0);
+  const dispMs = tm.mode === 'pomodoro' ? Math.max(0, tm.durationMs - el) : el;
+
+  $('#view').innerHTML = `<div class="today-grid">
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">01 // TODAY'S TARGET</span><a class="small-btn cyan" href="analytics.html">CHARTS</a></div>
+      <div class="big-digits tabular">${todayMin} <span class="panel-sub">/ 120 min (${pct}%)</span></div>
+      <div class="panel-sub">This week: <strong>${(wkMin/60).toFixed(1)}h</strong> vs last week ${(prevWkMin/60).toFixed(1)}h</div>
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">02 // START A SESSION</span>
+        <select id="tm-mode" class="small-btn"><option value="pomodoro" ${tm.mode==='pomodoro'?'selected':''}>POMODORO 25/5</option><option value="stopwatch" ${tm.mode==='stopwatch'?'selected':''}>STOPWATCH</option></select>
+      </div>
+      <div style="display:flex;gap:6px">
+        <select id="tm-sub" class="small-btn" style="flex:1">${state.subjects.map(s=>`<option value="${s.id}" ${tm.subjectId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+        <select id="tm-top" class="small-btn" style="flex:1">${state.topics.filter(t=>t.subjectId===tm.subjectId).map(t=>`<option value="${t.id}" ${tm.topicId===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+      </div>
+      <div class="big-digits tabular" id="tm-disp" style="text-align:center">${fmtMs(dispMs)}</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="small-btn cyan" id="tm-toggle">${tm.running ? 'PAUSE' : 'START'}</button>
+        <button class="small-btn" id="tm-stop">STOP &amp; LOG</button>
+      </div>
+      <div id="log-prompt" style="display:none;padding-top:8px;border-top:1px solid var(--border)"></div>
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">03 // TODAY'S PLAN</span><button class="small-btn cyan" id="suggest-plan">SUGGEST A PLAN</button></div>
+      <div style="display:flex;flex-direction:column;gap:6px">${state.plan.map((p,i) => {
+        const t = state.topics.find(x => x.id === p.topicId);
+        return `<label class="item-row"><span><input type="checkbox" data-plan="${i}" ${p.done?'checked':''}> ${esc(t?.name || 'Topic')}</span><span class="mono">${p.minutes}m</span></label>`;
+      }).join('')}</div>
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">04 // QUICK LOG &amp; SESSION LOG</span></div>
+      <form id="qlog-form" style="display:flex;gap:6px;flex-wrap:wrap">
+        <select name="topicId" class="small-btn" style="flex:1">${state.topics.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>
+        <input type="number" name="minutes" value="30" min="1" max="480" class="small-btn" style="width:70px">
+        <button type="submit" class="small-btn cyan">ADD</button>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>DATE</th><th>TOPIC</th><th>MIN</th><th></th></tr></thead><tbody>
+        ${[...state.sessions].reverse().slice(0,10).map(s=>`<tr><td>${s.date}</td><td>${esc(s.topic)}</td><td>${s.minutes}m</td><td><button class="small-btn" data-del-ss="${s.id}">DEL</button></td></tr>`).join('')}
+      </tbody></table></div>
+    </section>
+  </div>`;
+
+  $('#tm-mode').onchange = e => { tm.mode = e.target.value; tm.running = false; tm.accumulatedMs = 0; save(); renderToday(); };
+  $('#tm-sub').onchange = e => { tm.subjectId = e.target.value; tm.topicId = state.topics.find(t=>t.subjectId===tm.subjectId)?.id || ''; save(); renderToday(); };
+  $('#tm-top').onchange = e => { tm.topicId = e.target.value; save(); };
+  $('#tm-toggle').onclick = () => {
+    if (tm.running) { tm.accumulatedMs += Date.now() - tm.startedAt; tm.running = false; }
+    else {
+      tm.startedAt = Date.now(); tm.running = true;
+      window.postMessage({ type: 'friday:start', mode: tm.mode === 'pomodoro' ? 'timer' : 'stopwatch', durationMs: tm.durationMs, label: state.topics.find(t=>t.id===tm.topicId)?.name || 'Study', habit: 'study' }, '*');
+    }
+    save(); renderToday();
+  };
+  $('#tm-stop').onclick = () => {
+    const totalMs = tm.accumulatedMs + (tm.running && tm.startedAt ? Date.now() - tm.startedAt : 0);
+    tm.running = false; tm.accumulatedMs = 0; save();
+    const mins = Math.max(1, Math.round(totalMs / 60000));
+    const lp = $('#log-prompt');
+    lp.style.display = 'block';
+    lp.innerHTML = `<div class="mono" style="font-size:12px;margin-bottom:6px">Log ${mins} min? Confidence (1-5): <input id="conf-in" type="number" min="1" max="5" value="4" class="small-btn" style="width:50px"></div>
+    <button class="small-btn cyan" id="do-log">LOG</button> <button class="small-btn" id="do-disc">DISCARD</button>`;
+    $('#do-log').onclick = () => {
+      const t = state.topics.find(x => x.id === tm.topicId);
+      state.sessions.push({ id:'ss'+Date.now(), date:today, start:new Date().toTimeString().slice(0,5), minutes:mins, subjectId:tm.subjectId, topicId:tm.topicId, topic:t?.name||'Study', confidenceAfter:+$('#conf-in').value, source:'timer' });
+      if (t) { t.confidence = +$('#conf-in').value; t.lastStudied = today; }
+      logToAnalytics(mins, t?.name || 'Study');
+      save(); render();
+    };
+    $('#do-disc').onclick = () => renderToday();
+  };
+  $('#suggest-plan').onclick = () => {
+    const ranked = [...state.topics].sort((a,b) => a.confidence - b.confidence).slice(0, 4);
+    state.plan = ranked.map(t => ({ date: today, topicId: t.id, minutes: 30, done: false }));
+    save(); renderToday();
+  };
+  $$('[data-plan]').forEach(c => c.onchange = () => { state.plan[+c.dataset.plan].done = c.checked; save(); });
+  $('#qlog-form').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const t = state.topics.find(x => x.id === f.get('topicId'));
+    const mins = +f.get('minutes');
+    state.sessions.push({ id:'ss'+Date.now(), date:today, start:new Date().toTimeString().slice(0,5), minutes:mins, subjectId:t.subjectId, topicId:t.id, topic:t.name, source:'manual' });
+    logToAnalytics(mins, t.name);
+    save(); render();
+  };
+  $$('[data-del-ss]').forEach(b => b.onclick = () => { state.sessions = state.sessions.filter(s => s.id !== b.dataset.delSs); save(); renderToday(); });
+}
+
+function renderSubjects() {
+  const today = isoDate();
+  $('#view').innerHTML = `<div class="cards-grid">${state.subjects.map(sub => {
+    const tops = state.topics.filter(t => t.subjectId === sub.id);
+    const avgConf = (tops.reduce((a,t) => a + t.confidence, 0) / Math.max(1, tops.length)).toFixed(1);
+    return `<section class="panel" style="border-color:${sub.color}"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title" style="color:${sub.color}">${esc(sub.name)}</span><span class="panel-sub">Avg conf: ${avgConf}/5</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px">${tops.map(t => {
+        const idle = Math.round((new Date(today) - new Date(t.lastStudied)) / 86400000);
+        return `<div class="item-row" data-topic="${t.id}" style="cursor:pointer">
+          <span>${esc(t.name)} ${idle >= 7 ? '<span class="tag neg">NEGLECTED</span>' : ''}</span>
+          <span class="tag">${t.confidence}/5</span>
+        </div>`;
+      }).join('')}</div>
+    </section>`;
+  }).join('')}</div>`;
+
+  $$('[data-topic]').forEach(el => el.onclick = () => {
+    const t = state.topics.find(x => x.id === el.dataset.topic);
+    $('#td-title').textContent = t.name.toUpperCase();
+    $('#td-body').innerHTML = `<div class="form-row"><label>STATUS</label><select id="td-stat">${['NOT STARTED','LEARNING','REVISING','CONFIDENT'].map(s=>`<option ${t.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="form-row"><label>CONFIDENCE (1-5)</label><input id="td-conf" type="number" min="1" max="5" value="${t.confidence}"></div>
+    <div class="form-row"><label>NOTES</label><textarea id="td-notes" rows="4">${esc(t.notes)}</textarea></div>`;
+    $('#td-stat').onchange = e => { t.status = e.target.value; save(); };
+    $('#td-conf').onchange = e => { t.confidence = +e.target.value; save(); };
+    $('#td-notes').oninput = e => { t.notes = e.target.value; save(); };
+    $('#topic-drawer').showModal();
+  });
+}
+
+let revCardIdx = 0, revRevealed = false;
+function renderReview() {
+  const due = dueCards();
+  const card = due[revCardIdx];
+  $('#view').innerHTML = `<div class="today-grid">
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">01 // FLASHCARDS (${due.length} DUE)</span></div>
+      ${card ? `<div class="item-row" style="flex-direction:column;align-items:stretch;padding:14px">
+        <div class="big-digits" style="font-size:18px">${esc(card.front)}</div>
+        ${revRevealed ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);color:var(--cyan)">${esc(card.back)}</div>` : ''}
+      </div>
+      <div style="display:flex;gap:6px;justify-content:center">
+        ${!revRevealed ? `<button class="small-btn cyan" id="rev-show">REVEAL (SPACE)</button>` :
+          ['AGAIN','HARD','GOOD','EASY'].map((g,i)=>`<button class="small-btn" data-grade="${i+1}">${g}</button>`).join('')}
+      </div>` : '<p class="panel-sub">All due cards reviewed!</p>'}
+    </section>
+
+    <section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">02 // WEAK AREAS</span></div>
+      ${[...state.topics].sort((a,b)=>a.confidence-b.confidence).slice(0,4).map(t=>`<div class="item-row"><span>${esc(t.name)}</span><span class="tag neg">Conf ${t.confidence}/5</span></div>`).join('')}
+    </section>
+  </div>`;
+
+  if ($('#rev-show')) $('#rev-show').onclick = () => { revRevealed = true; renderReview(); };
+  $$('[data-grade]').forEach(b => b.onclick = () => {
+    const g = +b.dataset.grade;
+    card.intervalDays = g === 1 ? 1 : Math.round(card.intervalDays * (g === 2 ? 1.2 : g === 3 ? 2.5 : 3.5));
+    card.dueDate = offsetDate(isoDate(), card.intervalDays);
+    revRevealed = false; save(); render();
+  });
+}
+
+function renderExams() {
+  const today = isoDate();
+  $('#view').innerHTML = `<div class="cards-grid">${state.exams.map(ex => {
+    const sub = state.subjects.find(s => s.id === ex.subjectId);
+    const daysLeft = Math.round((new Date(ex.date) - new Date(today)) / 86400000);
+    const tops = state.topics.filter(t => t.subjectId === ex.subjectId);
+    const readiness = Math.round((tops.reduce((a,t)=>a+t.confidence,0) / (tops.length * 5)) * 100);
+    return `<section class="panel"><div class="dots"><span></span><span></span><span></span></div>
+      <div class="panel-head"><span class="panel-title">${esc(sub?.name || 'Exam')}</span><span class="tag">${daysLeft}d left</span></div>
+      <div class="big-digits tabular">${readiness}% <span class="panel-sub">readiness</span></div>
+      <div class="panel-sub">${ex.date} ${ex.time} · ${esc(ex.location)}</div>
+    </section>`;
+  }).join('')}</div>`;
+}
+
+$('#tabs').onclick = e => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); };
+$('#close-td').onclick = () => { $('#topic-drawer').close(); render(); };
+$('#export-btn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = `friday-study-${isoDate()}.json`;
+  a.click();
+};
+
+function render() {
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
+  $('#due-badge').textContent = `${dueCards().length} cards due`;
+  if (currentTab === 'today') renderToday();
+  else if (currentTab === 'subjects') renderSubjects();
+  else if (currentTab === 'review') renderReview();
+  else if (currentTab === 'exams') renderExams();
+}
+
+setInterval(() => {
+  if (currentTab === 'today' && state.timer.running && $('#tm-disp')) {
+    const tm = state.timer;
+    const el = tm.accumulatedMs + (Date.now() - tm.startedAt);
+    $('#tm-disp').textContent = fmtMs(tm.mode === 'pomodoro' ? Math.max(0, tm.durationMs - el) : el);
+  }
+}, 250);
+
+render();
+})();
+</script>
+</body>
+</html>
