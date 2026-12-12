@@ -608,7 +608,7 @@ document.addEventListener('keydown', e => {
 renderCalendar();
 updateClock();
 tickTimers();
-setInterval(() => { updateClock(); tickTimers(); }, 250);
+setInterval(() => { if (document.hidden) return; updateClock(); tickTimers(); }, 250);
 })();
 </script>
 </body>

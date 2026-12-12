@@ -345,7 +345,7 @@ function makeSceneImg(label, c1 = '#0a2540', c2 = '#4f8cff') {
 
 function photoHTML(photoId, fallbackText, alt = 'Memory photo') {
   const url = (photoId && photoCache.get(photoId)) || makeSceneImg(fallbackText);
-  return `<img src="${url}" alt="${esc(alt)}">`;
+  return `<img src="${url}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 }
 
 function renderHome() {

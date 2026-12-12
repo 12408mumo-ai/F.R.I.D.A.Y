@@ -513,6 +513,7 @@ function render() {
 }
 
 setInterval(() => {
+  if (document.hidden) return;
   if (currentTab === 'today' && state.timer.running && $('#tm-disp')) {
     const tm = state.timer;
     const el = tm.accumulatedMs + (Date.now() - tm.startedAt);
