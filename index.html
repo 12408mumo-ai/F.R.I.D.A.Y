@@ -215,6 +215,9 @@ $("#core").onclick=()=>{if(!introDone)return;const SR=window.SpeechRecognition||
 
 /* ---------- settings ---------- */
 function openModal(){$("#urls").innerHTML=PG.filter(p=>p.id!=="set").map(p=>`<label>${p.n}<input type="text" data-k="${p.id}" value="${(CFG.urls[p.id]||"").replace(/"/g,"&quot;")}" spellcheck="false"></label>`).join("");$("#th").value=CFG.theme;$("#vo").value=CFG.voice?"1":"0";$("#in2").value=CFG.intro?"1":"0";$("#vurl").value=CFG.voiceUrl||"";$("#vkey").value=CFG.voiceKey||"";$("#vid").value=CFG.voiceId||"";$("#modal").classList.add("open");$("#urls input").focus()}
+$("#exp-all").onclick=()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("friday"))data[k]=localStorage.getItem(k);}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="friday-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();};
+$("#imp-all").onclick=()=>$("#imp-file").click();
+$("#imp-file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);for(const[k,v]of Object.entries(d))if(k.startsWith("friday"))localStorage.setItem(k,v);location.reload();}catch(_){alert("Invalid backup file.");}};r.readAsText(f);};
 function closeModal(){$("#modal").classList.remove("open")}
 $("#cx").onclick=closeModal;
 $("#mf").onsubmit=e=>{e.preventDefault();document.querySelectorAll("#urls input").forEach(i=>CFG.urls[i.dataset.k]=i.value.trim()||"#"+i.dataset.k);CFG.theme=$("#th").value;CFG.voice=$("#vo").value==="1";CFG.voiceUrl=$("#vurl").value.trim();CFG.voiceKey=$("#vkey").value.trim();CFG.voiceId=$("#vid").value.trim();CFG.intro=$("#in2").value==="1";theme();try{localStorage.setItem("friday.hud.v1",JSON.stringify(CFG));localStorage.setItem("friday-theme-v1",JSON.stringify(TH[CFG.theme]))}catch(err){}closeModal();say("Saved.",2000)};
