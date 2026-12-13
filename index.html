@@ -163,7 +163,7 @@ function draw(){x.clearRect(0,0,W,H);
  if(RC&&ia>.002){const s=1+lv*.03,w=rw*s,h=rh*s;x.save();x.globalAlpha=ia;x.drawImage(RC,rcx-w/2,rcy-h/2,w,h);
   const b=Math.min(.75,lv*.6+flash*.8);if(b>.02){x.globalCompositeOperation="lighter";x.globalAlpha=b*ia;x.drawImage(RC,rcx-w/2,rcy-h/2,w,h)}x.restore()}
  /* echoes of the reactor shape on every word */
- x.save();x.globalCompositeOperation="lighter";echoes=echoes.filter(e=>e.a>.01);echoes.forEach(e=>{x.globalAlpha=e.a;const r=Ro*.55*e.s;x.beginPath();for(let k=0;k<3;k++){const a=k*Math.PI*2/3+Math.PI/2;const px=rcx+Math.cos(a)*r,py=rcy+Math.sin(a)*r;k===0?x.moveTo(px,py):x.lineTo(px,py);}x.closePath();x.strokeStyle="rgba(96,224,240,"+e.a+")";x.lineWidth=2.5;x.stroke();e.s+=.018;e.a-=.012});x.restore();
+ x.save();x.globalCompositeOperation="lighter";echoes=echoes.filter(e=>e.a>.01);echoes.forEach(e=>{x.globalAlpha=e.a;const r=Ro*.55*e.s;x.beginPath();x.arc(rcx,rcy,r,0,Math.PI*2);x.strokeStyle="rgba(96,224,240,"+e.a+")";x.lineWidth=2.5;x.stroke();e.s+=.018;e.a-=.012});x.restore();
  /* voice traces either side */
  if(lv>.05&&ia>.5){const k=Math.min(1,(lv-.05)*3),L=Ro*1.2;[-1,1].forEach(dir=>{const x0=rcx+dir*rw*.5,gr=x.createLinearGradient(x0,0,x0+dir*L,0);gr.addColorStop(0,`rgba(${T.c},${.85*k})`);gr.addColorStop(1,`rgba(${T.c},0)`);
   x.strokeStyle=gr;x.lineWidth=1.4;x.beginPath();for(let i=0;i<=90;i++){const u=i/90,yy=rcy+Math.sin(u*34-dir*t*10)*sp(u*.9)*Ro*.26*(1-u*.8);i?x.lineTo(x0+dir*u*L,yy):x.moveTo(x0,yy)}x.stroke()})}
