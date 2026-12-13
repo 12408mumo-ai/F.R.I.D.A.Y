@@ -279,5 +279,52 @@ log("SYSTEM_BOOT","F.R.I.D.A.Y. core online");log("REMINDERS_SCAN",S.rem.filter(
 [...$("#seg").children].forEach(b=>b.classList.toggle("on",b.textContent===S.focus));
 render();tick();setInterval(tick,1000);out(brief());requestAnimationFrame(frame);
 </script>
+
+<canvas id="friday-holo-avatar" width="220" height="340" aria-hidden="true" style="position:fixed;right:24px;bottom:84px;z-index:50;pointer-events:none;filter:drop-shadow(0 0 14px rgba(79,140,255,0.65))"></canvas>
+<script>
+(() => {
+  const c = document.getElementById("friday-holo-avatar");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  let t = 0;
+  function draw() {
+    if (!document.hidden) {
+      t += 0.04;
+      ctx.clearRect(0, 0, c.width, c.height);
+      const bob = Math.sin(t * 2) * 3;
+      const flicker = 0.88 + 0.12 * Math.sin(t * 17);
+      ctx.save();
+      ctx.globalAlpha = flicker;
+      // Base projector glow
+      const g = ctx.createRadialGradient(110, 315, 4, 110, 315, 65);
+      g.addColorStop(0, "rgba(127,176,255,0.85)");
+      g.addColorStop(1, "rgba(79,140,255,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(110, 315, 65, 14, 0, 0, Math.PI * 2); ctx.fill();
+      // Holographic butler silhouette (head, braids, tailcoat, vest)
+      ctx.strokeStyle = "#7fb0ff";
+      ctx.fillStyle = "rgba(79,140,255,0.22)";
+      ctx.lineWidth = 2;
+      // Head
+      ctx.beginPath(); ctx.arc(110, 72 + bob, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Braids
+      ctx.beginPath(); ctx.moveTo(92, 80 + bob); ctx.lineTo(84, 145 + bob); ctx.moveTo(128, 80 + bob); ctx.lineTo(136, 145 + bob); ctx.stroke();
+      // Tailcoat & torso
+      ctx.beginPath();
+      ctx.moveTo(82, 102 + bob); ctx.lineTo(138, 102 + bob);
+      ctx.lineTo(148, 210 + bob); ctx.lineTo(128, 210 + bob);
+      ctx.lineTo(118, 295); ctx.lineTo(102, 295);
+      ctx.lineTo(92, 210 + bob); ctx.lineTo(72, 210 + bob);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Scanlines
+      ctx.fillStyle = "rgba(5,7,12,0.28)";
+      for (let y = 0; y < 340; y += 4) ctx.fillRect(0, y, 220, 1.5);
+      ctx.restore();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
 </body>
 </html>
