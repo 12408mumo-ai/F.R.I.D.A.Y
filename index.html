@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#02060a;color:var(--tx
 
 <script>
 const $=s=>document.querySelector(s),TAU=Math.PI*2,N=64,spec=new Float32Array(N);
-const TH={reactor:{a:"43,196,222",b:"96,224,240",c:"190,246,255",d:"14,110,135",hue:0},blue:{a:"79,140,255",b:"127,176,255",c:"201,220,255",d:"36,86,201",hue:28},amber:{a:"255,138,42",b:"255,176,90",c:"79,216,240",d:"255,200,140",hue:-158}};
+const TH={reactor:{a:"43,196,222",b:"96,224,240",c:"190,246,255",d:"14,110,135",hue:0},blue:{a:"79,140,255",b:"127,176,255",c:"201,220,255",d:"36,86,201",hue:28},amber:{a:"255,138,42",b:"255,176,90",c:"79,216,240",d:"255,200,140",hue:-158},emerald:{a:"46,213,115",b:"123,237,159",c:"200,255,220",d:"16,120,60",hue:-45},violet:{a:"165,94,234",b:"200,150,255",c:"235,215,255",d:"90,40,150",hue:85},crimson:{a:"255,71,87",b:"255,125,135",c:"255,205,210",d:"150,30,40",hue:160}};
 const PG=[
  {id:"study",n:"Study",i:'<path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11.5V16c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/>'},
  {id:"work",n:"Work",i:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>'},
@@ -211,7 +211,7 @@ $("#core").onclick=()=>{if(!introDone)return;const SR=window.SpeechRecognition||
 function openModal(){$("#urls").innerHTML=PG.filter(p=>p.id!=="set").map(p=>`<label>${p.n}<input type="text" data-k="${p.id}" value="${(CFG.urls[p.id]||"").replace(/"/g,"&quot;")}" spellcheck="false"></label>`).join("");$("#th").value=CFG.theme;$("#vo").value=CFG.voice?"1":"0";$("#in2").value=CFG.intro?"1":"0";$("#modal").classList.add("open");$("#urls input").focus()}
 function closeModal(){$("#modal").classList.remove("open")}
 $("#cx").onclick=closeModal;
-$("#mf").onsubmit=e=>{e.preventDefault();document.querySelectorAll("#urls input").forEach(i=>CFG.urls[i.dataset.k]=i.value.trim()||"#"+i.dataset.k);CFG.theme=$("#th").value;CFG.voice=$("#vo").value==="1";CFG.intro=$("#in2").value==="1";theme();try{localStorage.setItem("friday.hud.v1",JSON.stringify(CFG))}catch(err){}closeModal();say("Saved.",2000)};
+$("#mf").onsubmit=e=>{e.preventDefault();document.querySelectorAll("#urls input").forEach(i=>CFG.urls[i.dataset.k]=i.value.trim()||"#"+i.dataset.k);CFG.theme=$("#th").value;CFG.voice=$("#vo").value==="1";CFG.intro=$("#in2").value==="1";theme();try{localStorage.setItem("friday.hud.v1",JSON.stringify(CFG));localStorage.setItem("friday-theme-v1",JSON.stringify(TH[CFG.theme]))}catch(err){}closeModal();say("Saved.",2000)};
 $("#modal").addEventListener("mousedown",e=>{if(e.target.id==="modal")closeModal()});
 
 /* ---------- start ---------- */
