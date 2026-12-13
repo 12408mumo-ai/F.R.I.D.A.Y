@@ -192,6 +192,9 @@ function go(p){if(["study","work","calendar","memory","analytics"].includes(p.id
 function run(q){q=q.trim();if(!q)return;setState("PROCESSING");const l=q.toLowerCase();
  setTimeout(()=>{const hit=PG.find(p=>p.id!=="set"&&l.includes(p.id)),d=new Date();
   window.dispatchEvent(new CustomEvent("friday:command",{detail:{text:q}}));
+  if(/back to hud|go home|return to hud/.test(l))return reply("Already on the HUD, boss.");
+  const thMatch=Object.keys(TH).find(k=>l.includes(k));
+  if(thMatch&&(/color|colour|theme|switch|change|use/.test(l)||l===thMatch)){CFG.theme=thMatch;T=TH[thMatch];applyTheme();try{localStorage.setItem("friday.hud.v1",JSON.stringify(CFG));localStorage.setItem("friday-theme-v1",JSON.stringify(T))}catch(_){}return reply("Theme changed to "+thMatch+".")}
   if(/^(open|go to|show|take me to)\b/.test(l)&&hit){reply(`Opening ${hit.n}.`);setTimeout(()=>go(hit),1200);return}
   if(/settings|configure/.test(l)){reply("Opening settings.");openModal();return}
   if(/time/.test(l))return reply("It is "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+", boss.");
