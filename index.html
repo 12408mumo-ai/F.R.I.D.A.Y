@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#02060a;color:var(--tx);font:400 14px/1.5 Inter,system-ui,sans-serif;font-feature-settings:"cv01","ss03"}
 #cv{position:fixed;inset:0;width:100%;height:100%}
-#ttl{position:fixed;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0}
+#ttl{position:fixed;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;z-index:5}
 #ttl b{display:block;font:400 20px/1 var(--display);letter-spacing:.26em;margin-right:-.26em;text-shadow:0 0 22px rgba(var(--a-rgb),.75)}
 #stt{display:block;margin-top:10px;font:500 10px "JetBrains Mono",monospace;letter-spacing:.34em;margin-right:-.34em;color:rgb(var(--b-rgb))}
 #core{position:fixed;transform:translate(-50%,-50%);border-radius:26%;background:none;border:0;cursor:pointer;padding:0}
@@ -96,7 +96,7 @@ function layout(){W=innerWidth;H=innerHeight;sc=Math.min(2,devicePixelRatio||1);
  rw=Ro*1.8;rh=rw*RAR;rcx=cx;rcy=cy-Ro*.16;wy=rcy+rh/2+Ro*.1+64;
  pos=PG.map((p,i)=>{const a=(-90+i*360/PG.length)*Math.PI/180;return{x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)}});
  sats.forEach((b,i)=>{b.style.left=pos[i].x+"px";b.style.top=pos[i].y+"px";b.classList.toggle("up",pos[i].y<cy-ry*.3)});
- const t=$("#ttl");t.style.left=cx+"px";t.style.top=(rcy+rh/2+Ro*.1)+"px";t.querySelector("b").style.fontSize=Math.max(14,Ro*.088)+"px";
+ const t=$("#ttl");t.style.left=cx+"px";t.style.top=rcy+"px";t.querySelector("b").style.fontSize=Math.max(14,Ro*.088)+"px";
  $("#core").style.cssText=`left:${rcx}px;top:${rcy}px;width:${rw*.8}px;height:${rh*.72}px`}
 addEventListener("resize",layout);
 
@@ -163,7 +163,7 @@ function draw(){x.clearRect(0,0,W,H);
  if(RC&&ia>.002){const s=1+lv*.03,w=rw*s,h=rh*s;x.save();x.globalAlpha=ia;x.drawImage(RC,rcx-w/2,rcy-h/2,w,h);
   const b=Math.min(.75,lv*.6+flash*.8);if(b>.02){x.globalCompositeOperation="lighter";x.globalAlpha=b*ia;x.drawImage(RC,rcx-w/2,rcy-h/2,w,h)}x.restore()}
  /* echoes of the reactor shape on every word */
- x.save();x.globalCompositeOperation="lighter";echoes=echoes.filter(e=>e.a>.01);echoes.forEach(e=>{x.globalAlpha=e.a;x.drawImage(RC,rcx-rw*e.s/2,rcy-rh*e.s/2,rw*e.s,rh*e.s);e.s+=.011;e.a-=.009});x.restore();
+ x.save();x.globalCompositeOperation="lighter";echoes=echoes.filter(e=>e.a>.01);echoes.forEach(e=>{x.globalAlpha=e.a;const r=Ro*.55*e.s;x.beginPath();for(let k=0;k<3;k++){const a=k*Math.PI*2/3+Math.PI/2;const px=rcx+Math.cos(a)*r,py=rcy+Math.sin(a)*r;k===0?x.moveTo(px,py):x.lineTo(px,py);}x.closePath();x.strokeStyle="rgba(96,224,240,"+e.a+")";x.lineWidth=2.5;x.stroke();e.s+=.018;e.a-=.012});x.restore();
  /* voice traces either side */
  if(lv>.05&&ia>.5){const k=Math.min(1,(lv-.05)*3),L=Ro*1.2;[-1,1].forEach(dir=>{const x0=rcx+dir*rw*.5,gr=x.createLinearGradient(x0,0,x0+dir*L,0);gr.addColorStop(0,`rgba(${T.c},${.85*k})`);gr.addColorStop(1,`rgba(${T.c},0)`);
   x.strokeStyle=gr;x.lineWidth=1.4;x.beginPath();for(let i=0;i<=90;i++){const u=i/90,yy=rcy+Math.sin(u*34-dir*t*10)*sp(u*.9)*Ro*.26*(1-u*.8);i?x.lineTo(x0+dir*u*L,yy):x.moveTo(x0,yy)}x.stroke()})}
