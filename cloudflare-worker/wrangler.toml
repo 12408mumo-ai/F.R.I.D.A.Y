@@ -1,0 +1,7 @@
+name = "friday-sync"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "FRIDAY_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
