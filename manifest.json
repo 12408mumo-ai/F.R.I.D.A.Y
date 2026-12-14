@@ -1,0 +1,22 @@
+{
+  "name": "F.R.I.D.A.Y. HUD",
+  "short_name": "F.R.I.D.A.Y.",
+  "description": "Personal AI HUD for Study, Work, Calendar, Memory, and Analytics",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "icons": [
+    {
+      "src": "/extension/icons/icon128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/friday-holo-butler.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
