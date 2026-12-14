@@ -13,15 +13,18 @@ export default {
     }
 
     if (request.method === 'GET') {
-      const data = await env.FRIDAY_KV.get('friday_state');
-      return new Response(data || '{}', {
+      const obj = await env.FRIDAY_R2.get('friday_state.json');
+      const data = obj ? await obj.text() : '{}';
+      return new Response(data, {
         headers: { ...cors, 'Content-Type': 'application/json' }
       });
     }
 
     if (request.method === 'POST') {
       const body = await request.text();
-      await env.FRIDAY_KV.put('friday_state', body);
+      await env.FRIDAY_R2.put('friday_state.json', body, {
+        httpMetadata: { contentType: 'application/json' }
+      });
       return new Response(JSON.stringify({ ok: true }), {
         headers: { ...cors, 'Content-Type': 'application/json' }
       });
