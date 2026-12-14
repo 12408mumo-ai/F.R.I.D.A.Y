@@ -1,0 +1,20 @@
+{
+  "idlePosition": { "xRatio": 0.9, "yRatio": 0.85 },
+  "walkSpeedPxPerSec": 260,
+  "crossfadeSec": 0.3,
+  "hologramColor": "#4f8cff",
+  "rimColor": "#7fb0ff",
+  "modelPath": "./assets/butler.glb",
+  "animations": {
+    "idle": "Idle",
+    "walk": "Walking",
+    "turn": "Turn",
+    "press": "ButtonPress",
+    "talk": "Talking"
+  },
+  "targets": {
+    "new_tab_button": { "x": 240, "y": 18 },
+    "close_tab_button": { "x": 215, "y": 18 },
+    "gmail_bookmark": { "x": 120, "y": 82 }
+  }
+}

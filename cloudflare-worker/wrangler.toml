@@ -1,0 +1,7 @@
+name = "friday-sync"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "FRIDAY_R2"
+bucket_name = "friday"

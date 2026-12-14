@@ -1,0 +1,15 @@
+{
+  "name": "friday-holographic-assistant",
+  "version": "1.0.0",
+  "description": "Transparent always-on-top 3D holographic desktop AI assistant for F.R.I.D.A.Y.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}
