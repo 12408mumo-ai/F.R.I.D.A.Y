@@ -200,7 +200,7 @@ function run(q){q=q.trim();if(!q)return;setState("PROCESSING");const l=q.toLower
   if(/time/.test(l))return reply("It is "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+", boss.");
   if(/date|day/.test(l))return reply("Today is "+d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+".");
   if(/hello|hi\b|hey/.test(l))return reply("Hello boss. All systems are online.");
-  reply("I heard: "+q+". Connect me to a language model and I will answer properly.")},550)}
+  fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:q,history:window._fh||(window._fh=[])})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(!ok)throw new Error(d.error||"Gemini error");window._fh.push({role:"user",text:q},{role:"model",text:d.reply});if(window._fh.length>16)window._fh.splice(0,2);reply(d.reply)}).catch(e=>{setState("STANDBY");say(e.message||"Unable to reach Gemini.",4000)})},550)}
 function bar(open){const b=$("#bar");b.classList.toggle("open",open);if(open)$("#in").focus();else $("#in").blur()}
 $("#bar").onsubmit=e=>{e.preventDefault();const v=$("#in").value;$("#in").value="";run(v);bar(false)};
 addEventListener("keydown",e=>{if(!introDone&&ready){it=Math.max(it,5.4)}if(e.key==="/"&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();bar(true)}if(e.key==="Escape"){bar(false);closeModal();if(micOn&&rec)rec.stop()}});
