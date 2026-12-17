@@ -43,6 +43,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#02060a;color:var(--tx
 :focus-visible{outline:2px solid rgb(var(--b-rgb));outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+#chat-btn{position:fixed;right:20px;bottom:22px;z-index:20;padding:8px 14px;border-radius:999px;border:1px solid rgba(var(--a-rgb),.45);background:rgba(5,7,12,.82);color:rgb(var(--c-rgb));font:600 11px/1 "Inter",sans-serif;letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(10px)}
+#chat-btn:hover{border-color:rgb(var(--a-rgb));box-shadow:0 0 14px rgba(var(--a-rgb),.3)}
+#chat-panel{position:fixed;right:20px;bottom:68px;width:min(380px,calc(100vw - 40px));height:440px;z-index:25;display:none;flex-direction:column;border-radius:14px;border:1px solid rgba(var(--a-rgb),.4);background:rgba(5,7,12,.92);backdrop-filter:blur(16px);box-shadow:0 16px 48px rgba(0,0,0,.7);overflow:hidden}
+#chat-panel.open{display:flex}
+#chat-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(var(--a-rgb),.22);font:600 12px/1 "Inter",sans-serif;letter-spacing:.12em;color:rgb(var(--c-rgb))}
+#chat-x{background:none;border:none;color:rgb(var(--b-rgb));font-size:18px;cursor:pointer;line-height:1}
+#chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;font:400 13px/1.45 "Inter",sans-serif}
+.cm{max-width:86%;padding:9px 12px;border-radius:10px;word-wrap:break-word}
+.cm.u{align-self:flex-end;background:rgba(var(--a-rgb),.22);border:1px solid rgba(var(--a-rgb),.4);color:#eef2fb}
+.cm.a{align-self:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(var(--b-rgb),.25);color:#c9dcff}
+#chat-fm{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(var(--a-rgb),.22)}
+#chat-in{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(var(--a-rgb),.35);border-radius:8px;padding:8px 10px;color:#eef2fb;font:400 13px "Inter",sans-serif;outline:none}
+#chat-send{padding:8px 14px;border-radius:8px;border:1px solid rgb(var(--a-rgb));background:rgba(var(--a-rgb),.25);color:#eef2fb;font:600 12px "Inter",sans-serif;cursor:pointer}
+</style>
 </head>
 <body>
 <canvas id="cv" aria-hidden="true"></canvas>
@@ -233,5 +248,30 @@ layout();finishIntro();if(RI.complete&&RI.naturalWidth)initRI();document.fonts&&
 requestAnimationFrame(frame);
 </script>
 
+<button type="button" id="chat-btn">CHAT</button>
+<div id="chat-panel">
+  <div id="chat-hd"><span>F.R.I.D.A.Y. // GEMINI</span><button type="button" id="chat-x">&times;</button></div>
+  <div id="chat-log"><div class="cm a">Online, boss. Ask me anything.</div></div>
+  <form id="chat-fm"><input id="chat-in" type="text" placeholder="Message F.R.I.D.A.Y..." autocomplete="off"><button type="submit" id="chat-send">Send</button></form>
+</div>
+<script>
+(()=>{
+ const p=$("#chat-panel"),b=$("#chat-btn"),x=$("#chat-x"),log=$("#chat-log"),fm=$("#chat-fm"),inp=$("#chat-in");
+ const add=(t,c)=>{const d=document.createElement("div");d.className="cm "+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+ b.onclick=()=>{p.classList.toggle("open");if(p.classList.contains("open"))inp.focus()};
+ x.onclick=()=>p.classList.remove("open");
+ fm.onsubmit=async e=>{
+  e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value="";
+  add(q,"u");const w=add("Thinking...","a");
+  try{
+   const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:q,history:window._fh||(window._fh=[])})});
+   const d=await r.json();if(!r.ok)throw new Error(d.error||"Gemini error");
+   window._fh.push({role:"user",text:q},{role:"model",text:d.reply});
+   if(window._fh.length>16)window._fh.splice(0,2);
+   w.textContent=d.reply;if(typeof speak==="function")speak(d.reply);
+  }catch(err){w.textContent=err.message||"Unable to reach Gemini."}
+ };
+})();
+</script>
 </body>
 </html>
